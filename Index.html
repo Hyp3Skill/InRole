@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>InRole by Hyp3Skill</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.32, 1.28, 0.56, 1);
+      --gold: #d8b428;
+      --gold-bright: #f6df7e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 20% 15%, rgba(80, 40, 160, 0.4), transparent 50%),
+        radial-gradient(ellipse at 80% 85%, rgba(40, 60, 140, 0.25), transparent 45%),
+        linear-gradient(180deg, #0a0814 0%, #07060c 100%);
+      color: #f0f2f8;
+      height: 100dvh;
+      min-height: -webkit-fill-available;
+      position: relative;
+      overflow: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* ===== SPLASH: InRole by Hyp3Skill ===== */
+    #inrole-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px);
+      background:
+        radial-gradient(ellipse at 78% 24%, rgba(112, 42, 168, 0.36), transparent 46%),
+        radial-gradient(ellipse at 24% 78%, rgba(92, 34, 148, 0.38), transparent 50%),
+        radial-gradient(circle at 50% 45%, rgba(212, 166, 62, 0.16), transparent 58%),
+        linear-gradient(180deg, #07050d 0%, #090612 52%, #050409 100%);
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0px);
+      transition:
+        opacity 0.72s var(--ease-smooth),
+        transform 0.85s var(--ease-smooth),
+        filter 0.72s var(--ease-smooth);
+      will-change: opacity, transform, filter;
+    }
+
+    #inrole-splash.is-leaving {
+      opacity: 0;
+      transform: translate3d(0, -8px, 0) scale(1.09);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+    #inrole-splash.is-gone { display: none; }
+
+    #splash-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      animation: canvasFadeIn 1.5s var(--ease-smooth) 0.08s forwards;
+    }
+
+    .splash-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, transparent 40%, rgba(3, 2, 7, 0.76) 100%);
+      opacity: 0;
+      animation: canvasFadeIn 1.4s var(--ease-smooth) forwards;
+    }
+
+    .splash-core {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      transform: translateY(-10px);
+    }
+
+    .splash-orb-wrap {
+      position: relative;
+      width: min(310px, 76vw);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      animation: orbAssemble 1.45s var(--ease-smooth) 0.14s forwards;
+      will-change: transform, opacity;
+    }
+
+    .splash-orb-aura {
+      position: absolute;
+      inset: -24%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 214, 108, 0.36) 0%, rgba(232, 168, 56, 0.18) 36%, rgba(132, 56, 204, 0.22) 60%, transparent 76%);
+      filter: blur(28px);
+      mix-blend-mode: screen;
+      opacity: 0;
+      animation:
+        auraEnter 1.6s var(--ease-smooth) 0.25s forwards,
+        auraPulse 5.2s ease-in-out 1.85s infinite;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .splash-orb {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(10, 7, 16, 0.88) 46%, rgba(46, 30, 10, 0.55) 86%, rgba(255, 224, 130, 0.55) 100%);
+      box-shadow:
+        0 0 0 1.5px rgba(245, 206, 104, 0.65),
+        0 0 58px rgba(242, 190, 76, 0.38),
+        0 0 110px rgba(140, 72, 224, 0.22),
+        0 18px 60px rgba(0, 0, 0, 0.85),
+        inset 0 0 44px rgba(255, 220, 118, 0.42);
+      animation: orbGlowBreath 5.2s ease-in-out 1.85s infinite;
+      will-change: box-shadow;
+    }
+
+    .splash-orb-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      animation: canvasFadeIn 1.4s var(--ease-smooth) 0.35s forwards;
+    }
+
+    .splash-orb-glass {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 30% 18%, rgba(255, 250, 228, 0.52) 0%, rgba(255, 232, 160, 0.16) 24%, transparent 50%),
+        radial-gradient(circle at 72% 84%, rgba(245, 194, 76, 0.28) 0%, transparent 44%);
+      box-shadow:
+        inset 0 8px 20px rgba(255, 248, 218, 0.56),
+        inset 0 -14px 28px rgba(130, 82, 14, 0.55);
+      animation: glassSweep 6.5s ease-in-out 0.6s infinite;
+      will-change: transform, opacity;
+    }
+
+    .splash-orb-glass::after {
+      content: "";
+      position: absolute;
+      inset: -35%;
+      background: linear-gradient(
+        118deg,
+        transparent 38%,
+        rgba(255, 246, 206, 0.06) 46%,
+        rgba(255, 240, 178, 0.34) 50%,
+        rgba(255, 246, 206, 0.06) 54%,
+        transparent 62%
+      );
+      transform: translate3d(-48%, -12%, 0) rotate(-8deg);
+      animation: sheenSweep 6.8s var(--ease-smooth) 1.1s infinite;
+      will-change: transform, opacity;
+    }
+
+    .splash-orb-rim {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      pointer-events: none;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(135deg, rgba(255, 248, 212, 0.98), rgba(202, 146, 38, 0.18) 38%, rgba(255, 228, 138, 0.92) 72%, rgba(120, 74, 14, 0.25)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.9;
+      animation: rimDrift 12s linear infinite;
+      will-change: transform;
+    }
+
+    .splash-orb-text {
+      position: relative;
+      z-index: 3;
+      font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      font-size: clamp(46px, 13vw, 68px);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      background: linear-gradient(
+        110deg,
+        #b98324 0%,
+        #f1cf72 34%,
+        #fffbe0 50%,
+        #f1cf72 66%,
+        #b98324 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter:
+        drop-shadow(0 2px 14px rgba(0, 0, 0, 0.95))
+        drop-shadow(0 0 22px rgba(244, 198, 86, 0.52));
+      opacity: 0;
+      animation:
+        revealUp 1.25s var(--ease-smooth) 0.42s forwards,
+        titleShimmer 6.2s ease-in-out 1.7s infinite;
+      will-change: transform, opacity, filter, background-position;
+    }
+
+    .splash-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      animation: revealUp 1.2s var(--ease-smooth) 0.68s forwards;
+      will-change: transform, opacity, filter;
+    }
+
+    .splash-byline {
+      font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      font-size: clamp(16px, 4.4vw, 22px);
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      color: #e6d6b2;
+      text-shadow: 0 0 18px rgba(235, 195, 105, 0.32);
+      animation: bylineGlow 5.2s ease-in-out 1.85s infinite;
+    }
+
+    .splash-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: min(210px, 56vw);
+    }
+    .splash-divider span {
+      flex: 1;
+      height: 1px;
+      transform: scaleX(0);
+      animation: lineExpand 1s var(--ease-smooth) 0.85s forwards;
+      will-change: transform, opacity;
+    }
+    .splash-divider span:first-child {
+      transform-origin: right center;
+      background: linear-gradient(90deg, transparent, rgba(242, 204, 114, 0.82));
+    }
+    .splash-divider span:last-child {
+      transform-origin: left center;
+      background: linear-gradient(270deg, transparent, rgba(242, 204, 114, 0.82));
+    }
+    .splash-divider svg {
+      flex: 0 0 auto;
+      opacity: 0;
+      transform: scale(0.4) rotate(-35deg);
+      filter: drop-shadow(0 0 10px rgba(250, 218, 122, 0.88));
+      animation:
+        starBloom 1s var(--ease-spring) 0.95s forwards,
+        starGlow 3.6s ease-in-out 2s infinite;
+      will-change: transform, opacity, filter;
+    }
+
+    @keyframes canvasFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes orbAssemble {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.76);
+        filter: blur(12px);
+      }
+      65% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+      }
+    }
+    @keyframes auraEnter {
+      0% { opacity: 0; transform: scale(0.72); }
+      100% { opacity: 0.9; transform: scale(1); }
+    }
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.09); opacity: 1; }
+    }
+    @keyframes orbGlowBreath {
+      0%, 100% {
+        box-shadow:
+          0 0 0 1.5px rgba(245, 206, 104, 0.58),
+          0 0 48px rgba(232, 180, 68, 0.30),
+          0 0 92px rgba(132, 66, 212, 0.16),
+          0 18px 60px rgba(0, 0, 0, 0.85),
+          inset 0 0 38px rgba(255, 214, 102, 0.34);
+      }
+      50% {
+        box-shadow:
+          0 0 0 1.8px rgba(255, 232, 152, 0.88),
+          0 0 72px rgba(252, 208, 96, 0.52),
+          0 0 128px rgba(154, 84, 236, 0.28),
+          0 18px 60px rgba(0, 0, 0, 0.85),
+          inset 0 0 54px rgba(255, 232, 150, 0.52);
+      }
+    }
+    @keyframes glassSweep {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.86; }
+      50% { transform: translate3d(2%, -2%, 0) rotate(6deg); opacity: 1; }
+    }
+    @keyframes sheenSweep {
+      0% { transform: translate3d(-55%, -14%, 0) rotate(-8deg); opacity: 0; }
+      22% { opacity: 1; }
+      58% { transform: translate3d(55%, 14%, 0) rotate(-8deg); opacity: 0; }
+      100% { transform: translate3d(55%, 14%, 0) rotate(-8deg); opacity: 0; }
+    }
+    @keyframes rimDrift {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes titleShimmer {
+      0%, 100% {
+        background-position: 0% 50%;
+        filter:
+          drop-shadow(0 2px 14px rgba(0, 0, 0, 0.95))
+          drop-shadow(0 0 18px rgba(244, 198, 86, 0.42));
+      }
+      50% {
+        background-position: 100% 50%;
+        filter:
+          drop-shadow(0 2px 16px rgba(0, 0, 0, 0.95))
+          drop-shadow(0 0 32px rgba(255, 224, 128, 0.78));
+      }
+    }
+    @keyframes bylineGlow {
+      0%, 100% { text-shadow: 0 0 14px rgba(235, 195, 105, 0.24); }
+      50% { text-shadow: 0 0 26px rgba(252, 222, 138, 0.56); }
+    }
+    @keyframes revealUp {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        filter: blur(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0px);
+      }
+    }
+    @keyframes lineExpand {
+      0% { transform: scaleX(0); opacity: 0; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+    @keyframes starBloom {
+      0% { opacity: 0; transform: scale(0.35) rotate(-45deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes starGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 206, 104, 0.65)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 16px rgba(255, 232, 148, 1)); transform: scale(1.14); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #inrole-splash,
+      #splash-canvas,
+      .splash-vignette,
+      .splash-orb-wrap,
+      .splash-orb-aura,
+      .splash-orb,
+      .splash-orb-canvas,
+      .splash-orb-glass,
+      .splash-orb-glass::after,
+      .splash-orb-rim,
+      .splash-orb-text,
+      .splash-footer,
+      .splash-byline,
+      .splash-divider span,
+      .splash-divider svg {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+      #splash-canvas, #splash-orb-canvas { display: none; }
+    }
+
+    @keyframes msgAppear {
+      0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.975); }
+      65% { opacity: 1; }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes factItemIn {
+      0% { opacity: 0; transform: translate3d(-8px, 6px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; transform: scaleY(1); }
+      50%, 100% { opacity: 0.12; transform: scaleY(0.85); }
+    }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.3); opacity: 0.45; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes aiBreath {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.92; }
+      50% { transform: translate3d(0, 0, 0) scale(1.035); opacity: 1; }
+    }
+    @keyframes aiSpin {
+      to { transform: rotate3d(0, 0, 1, 360deg); }
+    }
+    @keyframes aiFieldArrive {
+      0% { opacity: 0.4; transform: translate3d(0, 4px, 0) scale(0.992); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes loreFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(0, -6px, 0) rotate(1.5deg); }
+    }
+    @keyframes loreBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      94%, 97% { transform: scaleY(0.1); }
+    }
+    @keyframes drawerPopIn {
+      0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.93); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes topDropIn {
+      0% { opacity: 0; transform: translate3d(0, -12px, 0) scale(0.95); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes modalSlideIn {
+      0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.98); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes modalSlideOut {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+    }
+
+    /* === ВЕРХНЯЯ ПАНЕЛЬ === */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 8px 8px;
+      background: transparent;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    header .header-capsule {
+      position: relative;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      max-width: 780px;
+      min-height: 78px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background:
+        radial-gradient(120% 180% at 92% 100%, rgba(232, 184, 92, 0.22), transparent 55%),
+        radial-gradient(90% 140% at 15% 0%, rgba(132, 86, 236, 0.22), transparent 60%),
+        linear-gradient(180deg, rgba(25, 22, 42, 0.68), rgba(13, 12, 24, 0.78));
+      backdrop-filter: blur(22px) saturate(1.45);
+      -webkit-backdrop-filter: blur(22px) saturate(1.45);
+      border: 1px solid rgba(168, 134, 242, 0.42);
+      box-shadow:
+        0 14px 38px rgba(0, 0, 0, 0.62),
+        0 0 26px rgba(124, 82, 224, 0.16),
+        inset 0 1px 0 rgba(255, 244, 210, 0.22),
+        inset -2px -2px 12px rgba(246, 206, 112, 0.24);
+    }
+    header .char-meta {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: 1 1 auto;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      padding: 0;
+      box-shadow: none;
+    }
+    header .avatar {
+      width: 56px;
+      height: 56px;
+      flex: 0 0 56px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 250, 220, 0.96) 0%, rgba(242, 192, 84, 0.68) 38%, rgba(145, 92, 22, 0.36) 70%, rgba(36, 22, 8, 0.94) 100%);
+      border: 1.5px solid rgba(246, 223, 126, 0.9);
+      box-shadow:
+        0 0 20px rgba(236, 184, 96, 0.46),
+        inset 0 0 14px rgba(255, 240, 190, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+      font-weight: 400;
+      font-size: 31px;
+      line-height: 1;
+      color: #fff9e3;
+      text-shadow: 0 1px 12px rgba(255, 220, 130, 0.6);
+    }
+    header .universe-trigger {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+      padding: 0;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+    }
+    header .universe-top-line {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+    }
+    header .universe-chev { display: none; }
+    header .char-name {
+      display: block;
+      width: 100%;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+      font-size: clamp(14.5px, 3.8vw, 22px);
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.005em;
+      color: #f6f3ec;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    header .char-sub {
+      display: block;
+      width: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(11px, 2.9vw, 13.5px);
+      line-height: 1.25;
+      color: rgba(212, 206, 228, 0.78);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    header .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    header .top-icon-btn {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(164, 124, 255, 0.18), rgba(16, 14, 28, 0.78));
+      border: 1px solid rgba(168, 126, 255, 0.62);
+      box-shadow:
+        0 0 18px rgba(138, 96, 240, 0.28),
+        inset 0 0 10px rgba(176, 138, 255, 0.16);
+      color: #ebd078;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s;
+    }
+    header .top-icon-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: #ebd078;
+      fill: none;
+      stroke-width: 1.55;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.28s var(--ease-spring);
+    }
+    header .top-icon-btn:active svg { transform: rotate(12deg); }
+
+    @media (max-width: 480px) {
+      header .header-capsule {
+        padding: 8px 9px;
+        gap: 6px;
+        min-height: 68px;
+        border-radius: 28px;
+      }
+      header .char-meta { gap: 7px; }
+      header .avatar {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        font-size: 23px;
+      }
+      header .char-name {
+        font-size: 13.5px;
+        line-height: 1.15;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      header .char-sub { font-size: 11px; }
+      header .header-actions { gap: 4px; }
+      header .top-icon-btn {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+      }
+      header .top-icon-btn svg { width: 17px; height: 17px; }
+    }
+
+    .mem-dot {
+      position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-bright);
+      opacity: 0; transform: scale(0.4); transition: opacity 0.25s var(--ease-out), transform 0.28s var(--ease-spring);
+    }
+    .mem-dot.has-facts { opacity: 1; transform: scale(1); }
+
+    .universe-dropdown {
+      display: none;
+      position: fixed;
+      top: calc(96px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      width: min(320px, calc(100vw - 24px));
+      max-height: 62dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(25, 26, 31, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      will-change: transform, opacity;
+    }
+    .universe-dropdown.open { display: flex; flex-direction: column; gap: 4px; animation: topDropIn 0.28s var(--ease-spring) both; }
+    .drop-section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #9ca3b2; padding: 6px 10px 4px; }
+    .drop-chat-btn {
+      width: 100%; background: transparent; border: 1px solid transparent; border-radius: 15px; padding: 9px 11px; color: #eceef2;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; touch-action: manipulation;
+      transition: background 0.18s var(--ease-out), border-color 0.18s var(--ease-out), transform 0.2s var(--ease-spring); will-change: transform;
+    }
+    .drop-chat-btn:active { background: rgba(255, 255, 255, 0.08); transform: scale(0.975); }
+    .drop-chat-btn.active { background: rgba(216, 180, 40, 0.14); border-color: rgba(216, 180, 40, 0.42); }
+    .drop-chat-texts { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .drop-chat-title { font-size: 14px; font-weight: 600; color: #f4f5f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drop-chat-meta { font-size: 11.5px; color: #a4abb8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drop-chat-check { color: var(--gold-bright); font-size: 14px; font-weight: 700; flex-shrink: 0; }
+    .drop-divider { height: 1px; background: rgba(255, 255, 255, 0.09); margin: 4px 6px; }
+    .drop-action-btn {
+      width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 9px 12px;
+      color: var(--gold-bright); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; touch-action: manipulation; transition: background 0.18s var(--ease-out), transform 0.2s var(--ease-spring); will-change: transform;
+    }
+    .drop-action-btn:active { transform: scale(0.975); background: rgba(216, 180, 40, 0.15); }
+
+    #chat {
+      position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+      padding: calc(112px + env(safe-area-inset-top, 0px)) 12px calc(220px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 12px; z-index: 1; transform: translateZ(0);
+    }
+    .msg-wrap { display: flex; flex-direction: column; gap: 4px; max-width: 90%; animation: msgAppear 0.32s var(--ease-spring) both; will-change: transform, opacity; }
+    .msg-wrap.user { align-self: flex-end; max-width: 84%; }
+    .msg-wrap.bot { align-self: flex-start; }
+    .bubble {
+      padding: 14px 16px;
+      border-radius: 22px;
+      line-height: 1.5;
+      font-size: 15.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      backdrop-filter: blur(18px) saturate(1.5);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .msg-wrap.bot .bubble {
+      background: linear-gradient(145deg, rgba(50, 38, 22, 0.45), rgba(30, 24, 16, 0.5));
+      border: 1px solid rgba(232, 180, 100, 0.65);
+      color: #f7f1e6;
+      border-bottom-left-radius: 10px;
+      box-shadow: 0 0 24px rgba(232, 180, 100, 0.15), 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .msg-wrap.user .bubble {
+      background: linear-gradient(145deg, rgba(20, 60, 120, 0.5), rgba(15, 40, 90, 0.55));
+      border: 1px solid rgba(100, 200, 255, 0.7);
+      color: #f0f8ff;
+      border-bottom-right-radius: 10px;
+      box-shadow: 0 0 20px rgba(80, 180, 255, 0.2), 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .brew-row { display: inline-flex; align-items: center; gap: 10px; color: #f2d65e; font-size: 14px; font-weight: 500; }
+    .eq-bars { display: inline-flex; align-items: center; gap: 3px; height: 18px; }
+    .eq-bars span { width: 3px; height: 15px; border-radius: 999px; background: #f2d65e; transform-origin: center; animation: eqBounce 0.92s var(--ease-spring) infinite; will-change: transform, opacity; }
+    .eq-bars span:nth-child(2) { animation-delay: 0.14s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.28s; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.42s; }
+
+    .msg-footer-row { display: flex; align-items: center; gap: 8px; padding-left: 4px; flex-wrap: wrap; }
+    .msg-footer { font-size: 12px; color: #8f96a3; }
+    .retry-inline-btn, .continue-inline-btn {
+      background: rgba(255, 255, 255, 0.08); color: #f2d65e; border: 1px solid rgba(216, 180, 40, 0.38); border-radius: 999px;
+      padding: 2px 10px; font-size: 11.5px; cursor: pointer; touch-action: manipulation;
+      transition: transform 0.22s var(--ease-spring), background 0.18s var(--ease-out); will-change: transform;
+    }
+    .retry-inline-btn:active, .continue-inline-btn:active { transform: scale(0.9); }
+    .continue-inline-btn { color: #cfe0ff; border-color: rgba(99, 143, 255, 0.45); background: rgba(59, 110, 246, 0.16); }
+    .retry-inline-btn:disabled, .continue-inline-btn:disabled { opacity: 0.45; }
+
+    .typing-cursor { display: inline-block; width: 2px; height: 1.05em; background: #e6c86e; margin-left: 2px; vertical-align: -0.12em; animation: blinkCursor 0.82s var(--ease-out) infinite; }
+
+    .composer-shell {
+      position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 10px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: transparent; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 15; pointer-events: none; transform: translateZ(0);
+    }
+
+    .plus-drawer {
+      pointer-events: auto; display: none; width: min(380px, calc(100vw - 16px));
+      background: rgba(18, 16, 28, 0.88);
+      border: 1px solid rgba(180, 140, 255, 0.22);
+      border-radius: 28px; padding: 16px 12px 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 40px rgba(120, 60, 180, 0.15);
+      will-change: transform, opacity;
+      backdrop-filter: blur(18px) saturate(1.4);
+    }
+    .plus-drawer.open { display: block; animation: drawerPopIn 0.28s var(--ease-spring) both; }
+    .plus-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+    .plus-item {
+      background: transparent; border: none; border-radius: 50%; padding: 0;
+      color: #e8e4f0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; touch-action: manipulation;
+      transition: transform 0.2s var(--ease-spring);
+      will-change: transform;
+    }
+    .plus-item:active { transform: scale(0.92); }
+    .plus-icon {
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; line-height: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(200, 160, 255, 0.35);
+      box-shadow: 0 0 12px rgba(180, 100, 255, 0.15), inset 0 0 8px rgba(255, 255, 255, 0.03);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .plus-item:active .plus-icon {
+      border-color: rgba(216, 180, 40, 0.7);
+      box-shadow: 0 0 16px rgba(216, 180, 40, 0.3);
+      background: rgba(216, 180, 40, 0.08);
+    }
+    .plus-item.is-accent .plus-icon {
+      border-color: rgba(216, 180, 40, 0.55);
+      box-shadow: 0 0 14px rgba(216, 180, 40, 0.2);
+    }
+    .plus-label { font-size: 10.5px; font-weight: 500; color: #b8b0c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; text-align: center; }
+
+    .capsule-bar {
+      pointer-events: auto; width: min(340px, 92vw); min-height: 62px; display: flex; align-items: center; gap: 8px;
+      background: rgba(30, 22, 48, 0.72);
+      border: 1px solid rgba(180, 140, 255, 0.35);
+      border-radius: 36px; padding: 8px 8px 8px 10px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(140, 80, 200, 0.12);
+      backdrop-filter: blur(16px) saturate(1.3);
+      transition: border-color 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out);
+      will-change: border-color;
+    }
+    .capsule-bar:focus-within .persona-pill-btn,
+    .capsule-bar.has-text .persona-pill-btn { display: none; }
+    .capsule-bar:focus-within #prompt,
+    .capsule-bar.has-text #prompt { flex: 1; }
+    .plus-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(180, 140, 255, 0.3);
+      color: #d0c8e0; font-size: 22px; font-weight: 300; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; touch-action: manipulation;
+      transition: transform 0.28s var(--ease-spring), border-color 0.2s, background 0.2s;
+    }
+    .plus-btn:active { transform: scale(0.88); background: rgba(180, 140, 255, 0.15); }
+    .plus-btn.is-open { transform: rotate(45deg); color: #f0e0ff; border-color: rgba(200, 160, 255, 0.6); }
+    #prompt {
+      flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.04); color: #f4f0f8;
+      border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 20px; outline: none;
+      font-size: 15.5px; line-height: 1.4; padding: 10px 14px; font-family: inherit;
+      resize: none; max-height: 100px;
+    }
+    #prompt::placeholder { color: #9a90b0; }
+
+    .persona-pill-btn {
+      max-width: 100px; height: 36px; padding: 0 12px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(216, 180, 40, 0.85), rgba(190, 150, 30, 0.75));
+      border: none; color: #2a2208; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; cursor: pointer; touch-action: manipulation;
+      white-space: nowrap; overflow: hidden;
+      box-shadow: 0 2px 12px rgba(216, 180, 40, 0.3);
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .persona-pill-btn:active { transform: scale(0.92); }
+    .persona-pill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1a1508; }
+
+    #send {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(216, 180, 40, 0.5);
+      color: #f0d878; font-weight: 600; font-size: 16px;
+      flex-shrink: 0; cursor: pointer; touch-action: manipulation;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 16px rgba(216, 180, 40, 0.2);
+      transition: transform 0.2s var(--ease-spring), box-shadow 0.2s, background 0.2s;
+    }
+    #send:active { transform: scale(0.9); background: rgba(216, 180, 40, 0.15); box-shadow: 0 0 20px rgba(216, 180, 40, 0.35); }
+    #send:disabled { opacity: 0.4; }
+
+    .legacy-hidden-hooks { display: none !important; }
+
+    .lore-fab-wrap {
+      position: fixed; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;
+      transition: transform 0.32s var(--ease-spring); will-change: transform;
+    }
+    .lore-fab-wrap.drawer-shifted { transform: translate3d(0, -174px, 0); }
+    .lore-fab {
+      pointer-events: auto; width: 48px; height: 48px; border-radius: 16px;
+      background: rgba(30, 28, 40, 0.55);
+      border: 1px solid rgba(180, 140, 255, 0.5);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(140, 100, 255, 0.2);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 4px;
+      animation: loreFloat 3.6s var(--ease-out) infinite; transition: transform 0.24s var(--ease-spring), border-color 0.22s var(--ease-out);
+      touch-action: manipulation; will-change: transform;
+    }
+    .lore-fab:active { transform: scale(0.88); }
+    .lore-fab.is-thinking { border-color: var(--gold-bright); animation: loreFloat 1.15s var(--ease-out) infinite, aiBreath 1.25s var(--ease-out) infinite; }
+    .lore-svg { width: 38px; height: 38px; overflow: visible; }
+    .lore-eye { transform-origin: center; animation: loreBlink 4.4s var(--ease-out) infinite; }
+    .lore-brow-l, .lore-brow-r { transition: transform 0.28s var(--ease-spring); }
+    .lore-fab.is-snark .lore-brow-l { transform: translateY(1.6px) rotate(8deg); }
+    .lore-fab.is-snark .lore-brow-r { transform: translateY(-1.2px) rotate(-10deg); }
+
+    .lore-popover {
+      pointer-events: auto; max-width: min(320px, calc(100vw - 28px)); background: rgba(19, 20, 25, 0.98);
+      border: 1px solid rgba(216, 180, 40, 0.45); border-radius: 16px; padding: 11px 13px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      animation: drawerPopIn 0.28s var(--ease-spring) both; will-change: transform, opacity;
+    }
+    .lore-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+    .lore-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #f2d65e; }
+    .lore-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .lore-auto-btn {
+      background: rgba(255, 255, 255, 0.07); color: #9aa1ae; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px;
+      padding: 2px 8px; font-size: 10.5px; cursor: pointer; transition: transform 0.18s var(--ease-spring);
+    }
+    .lore-auto-btn:active { transform: scale(0.92); }
+    .lore-auto-btn.is-on { background: rgba(216, 180, 40, 0.16); color: var(--gold-bright); border-color: rgba(216, 180, 40, 0.48); }
+    .lore-close { background: transparent; border: none; color: #9aa1ae; font-size: 14px; cursor: pointer; padding: 0 4px; }
+    .lore-text { font-size: 13.5px; line-height: 1.45; color: #eceef2; white-space: pre-wrap; }
+    .lore-mem-row { display: none; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.09); align-items: center; justify-content: space-between; gap: 8px; }
+    .lore-mem-row.is-visible { display: flex; }
+    .lore-mem-text { font-size: 11.5px; line-height: 1.3; color: #d2c2aa; flex: 1; min-width: 0; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; width: 100%; height: 100dvh;
+      background: #090a0d; z-index: 9999; flex-direction: column; overflow: hidden; will-change: transform, opacity;
+    }
+    .modal.open { display: flex; animation: modalSlideIn 0.28s var(--ease-spring) both; }
+    .modal.open.closing { display: flex; animation: modalSlideOut 0.18s var(--ease-out) both; pointer-events: none; }
+    .modal-header {
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px; background: #111318; border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; color: #f4f5f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 13px; }
+    .modal-footer { padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: #111318; border-top: 1px solid rgba(255, 255, 255, 0.09); flex-shrink: 0; display: flex; gap: 8px; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.07); color: #eef1f6; border: none; border-radius: 10px; padding: 6px 11px; font-size: 16px; cursor: pointer; flex-shrink: 0; touch-action: manipulation; transition: transform 0.2s var(--ease-spring), background 0.16s var(--ease-out); }
+    .btn-ghost:active { transform: scale(0.9); }
+    .btn-accent { background: var(--gold); color: #121316; border: none; border-radius: 14px; padding: 13px 16px; font-size: 15px; font-weight: 700; width: 100%; cursor: pointer; touch-action: manipulation; transition: transform 0.2s var(--ease-spring), filter 0.16s var(--ease-out); }
+    .btn-accent:active { transform: scale(0.965); filter: brightness(1.07); }
+    .btn-ai {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(216, 180, 40, 0.15); color: #f2d65e; border: 1px solid rgba(216, 180, 40, 0.4);
+      border-radius: 12px; padding: 8px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; touch-action: manipulation; transition: transform 0.2s var(--ease-spring);
+    }
+    .btn-ai:active { transform: scale(0.92); }
+    .btn-ai.is-loading { animation: aiBreath 1.25s var(--ease-out) infinite; border-color: rgba(242, 214, 94, 0.85); background: rgba(216, 180, 40, 0.24); }
+    .ai-spinner { display: none; width: 14px; height: 14px; border: 2px solid rgba(242, 214, 94, 0.28); border-top-color: var(--gold-bright); border-radius: 50%; animation: aiSpin 0.75s linear infinite; }
+    .btn-ai.is-loading .ai-spinner { display: inline-block; }
+
+    .key-vault-box { background: #14161c; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .key-vault-row { display: flex; gap: 8px; align-items: center; }
+    .key-vault-row select { flex: 1; min-width: 0; }
+    .key-vault-input-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 520px) { .key-vault-input-grid { grid-template-columns: 150px 1fr; } }
+    .key-vault-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-mini-gold { background: rgba(216, 180, 40, 0.18); color: var(--gold-bright); border: 1px solid rgba(216, 180, 40, 0.45); border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; touch-action: manipulation; transition: transform 0.18s var(--ease-spring); }
+    .btn-mini-gold:active { transform: scale(0.94); }
+    .btn-mini-del { background: rgba(220, 53, 69, 0.16); color: #ff9aa3; border: 1px solid rgba(220, 53, 69, 0.35); border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: transform 0.18s var(--ease-spring); }
+    .btn-mini-del:active { transform: scale(0.94); }
+    .key-pending-badge { font-size: 11.5px; color: #f6df7e; background: rgba(216, 180, 40, 0.14); border: 1px solid rgba(216, 180, 40, 0.35); border-radius: 999px; padding: 2px 8px; }
+
+    .mem-add-row { display: flex; gap: 8px; align-items: stretch; }
+    .mem-add-row input { flex: 1; min-width: 0; }
+    .mem-add-btn { background: rgba(216, 180, 40, 0.18); color: var(--gold-bright); border: 1px solid rgba(216, 180, 40, 0.45); border-radius: 14px; padding: 0 14px; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0; transition: transform 0.2s var(--ease-spring), background 0.16s var(--ease-out); }
+    .mem-add-btn:active { transform: scale(0.93); }
+    .mem-list { display: flex; flex-direction: column; gap: 8px; }
+    .mem-card { background: #14161c; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 14px; padding: 10px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; animation: factItemIn 0.24s var(--ease-out) both; transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-spring); }
+    .mem-card:hover { border-color: rgba(216, 180, 40, 0.28); }
+    .mem-fact-text { flex: 1; font-size: 13.5px; line-height: 1.45; color: #e9ecf2; word-break: break-word; }
+    .mem-fact-idx { color: var(--gold); font-weight: 700; margin-right: 6px; font-size: 12px; }
+    .mem-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .mem-icon-mini { background: rgba(255, 255, 255, 0.07); color: #d6dce8; border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 9px; padding: 5px 8px; font-size: 12px; cursor: pointer; transition: transform 0.18s var(--ease-spring), background 0.15s var(--ease-out); }
+    .mem-icon-mini:active { transform: scale(0.88); }
+    .mem-icon-mini.del { background: rgba(220, 53, 69, 0.15); color: #ff9aa3; border-color: rgba(220, 53, 69, 0.32); }
+    .mem-empty { text-align: center; padding: 24px 12px; color: #8f96a3; font-size: 13.5px; background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 16px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-card { background: #14161c; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 15px; padding: 13px 14px; display: flex; flex-direction: column; gap: 4px; animation: factItemIn 0.25s var(--ease-out) both; }
+    .stat-label { font-size: 12px; color: #9aa2b1; }
+    .stat-value { font-size: 20px; font-weight: 700; color: #f5e287; }
+    .stat-sub { font-size: 11.5px; color: #8c93a1; }
+
+    .chats-list { display: flex; flex-direction: column; gap: 9px; }
+    .chat-item {
+      width: 100%; background: #14161c; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 13px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+      animation: factItemIn 0.24s var(--ease-out) both;
+      transition: transform 0.22s var(--ease-spring), border-color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+    }
+    .chat-item:active { transform: scale(0.98); }
+    .chat-item.active {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(216, 180, 40, 0.22), rgba(36, 32, 22, 0.95));
+      box-shadow: 0 0 0 1px rgba(246, 223, 126, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .chat-item.active .chat-item-title { color: var(--gold-bright); }
+    .chat-item-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .chat-item-title { font-size: 15px; font-weight: 700; color: #f4f5f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-item-meta { font-size: 12px; color: #b4bccb; }
+    .chat-del-btn { background: rgba(220, 53, 69, 0.16); color: #ff9aa3; border: 1px solid rgba(220, 53, 69, 0.35); border-radius: 10px; padding: 6px 10px; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .field-label { font-size: 15px; font-weight: 600; color: #f1f3f6; }
+    .req-star { color: #ff4d4f; margin-left: 3px; }
+    .char-counter { font-size: 13px; color: #8c929f; }
+
+    .modal input, .modal select, .modal textarea {
+      display: block; width: 100%; min-height: 46px; background-color: #16181e; color: #f3f5f8; border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px; padding: 12px 14px; font-size: 16px; line-height: 1.45; font-family: inherit; outline: none; transition: border-color 0.2s var(--ease-out);
+    }
+    .modal select { appearance: menulist; -webkit-appearance: menulist; }
+    .modal select option { background-color: #16181e; color: #f3f5f8; }
+    .modal textarea.big-box { min-height: 130px; resize: vertical; }
+    .modal textarea.mid-box { min-height: 90px; resize: vertical; }
+    .modal input.ai-generating, .modal select.ai-generating, .modal textarea.ai-generating { border-color: rgba(216, 180, 40, 0.65); animation: aiBreath 1.4s var(--ease-out) infinite; }
+    .modal input.ai-filled-flash, .modal select.ai-filled-flash, .modal textarea.ai-filled-flash { animation: aiFieldArrive 0.36s var(--ease-spring); }
+
+    .btn-danger { background: rgba(220, 53, 69, 0.18); color: #ff8a95; border: 1px solid rgba(220, 53, 69, 0.35); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: transform 0.2s var(--ease-spring); }
+    .btn-danger:active { transform: scale(0.95); }
+
+    .persona-card { background: #141416; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; animation: factItemIn 0.24s var(--ease-out) both; transition: transform 0.22s var(--ease-spring), border-color 0.2s var(--ease-out); }
+    .persona-card:active { transform: scale(0.98); }
+    .persona-card.active { border-color: var(--gold); }
+    .persona-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .persona-name { font-size: 16px; font-weight: 700; color: #f4f5f7; }
+    .persona-desc { font-size: 13px; color: #b7becb; line-height: 1.4; }
+    .mini-btn { background: rgba(255, 255, 255, 0.08); color: #e2e6ef; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+    .gender-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gender-btn { background: #141416; color: #cfd5e0; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 12px; padding: 10px 8px; font-size: 14px; cursor: pointer; touch-action: manipulation; transition: transform 0.2s var(--ease-spring), background 0.18s var(--ease-out); }
+    .gender-btn:active { transform: scale(0.94); }
+    .gender-btn.selected { background: rgba(216, 180, 40, 0.16); border-color: var(--gold); color: var(--gold-bright); font-weight: 700; }
+    .hint { font-size: 13px; color: #969dab; line-height: 1.4; }
+
+    @keyframes headerGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(160, 100, 220, 0.15)); border-color: rgba(180, 140, 255, 0.2); }
+      50% { filter: drop-shadow(0 0 20px rgba(180, 120, 240, 0.4)); border-color: rgba(200, 160, 255, 0.45); }
+    }
+    header .header-capsule { animation: headerGlow 3.2s ease-in-out infinite; border: 1px solid rgba(180, 140, 255, 0.25); }
+    @keyframes capsuleGlow {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(140, 80, 200, 0.18)); border-color: rgba(180, 140, 255, 0.3); }
+      50% { filter: drop-shadow(0 0 24px rgba(160, 100, 220, 0.45)); border-color: rgba(200, 160, 255, 0.55); }
+    }
+    .capsule-bar { animation: capsuleGlow 2.8s ease-in-out infinite; pointer-events: auto !important; position: relative; z-index: 20; }
+    .persona-pill-btn { pointer-events: auto !important; z-index: 30; position: relative; }
+  </style>
+</head>
+<body>
+  <div id="inrole-splash" data-theme="default" role="dialog" aria-label="Загрузка InRole">
+    <canvas id="splash-canvas"></canvas>
+    <div class="splash-vignette" aria-hidden="true"></div>
+
+    <div class="splash-core">
+      <div class="splash-orb-wrap">
+        <div class="splash-orb-aura" aria-hidden="true"></div>
+        <div class="splash-orb">
+          <canvas id="splash-orb-canvas" class="splash-orb-canvas" width="520" height="520"></canvas>
+          <div class="splash-orb-glass" aria-hidden="true"></div>
+          <div class="splash-orb-rim" aria-hidden="true"></div>
+          <span class="splash-orb-text">InRole</span>
+        </div>
+      </div>
+
+      <div class="splash-footer">
+        <div class="splash-byline">by Hyp3Skill</div>
+        <div class="splash-divider" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+            <path d="M12 1.5C13.1 8.2 15.8 10.9 22.5 12C15.8 13.1 13.1 15.8 12 22.5C10.9 15.8 8.2 13.1 1.5 12C8.2 10.9 10.9 8.2 12 1.5Z" fill="#f3d98b"/>
+          </svg>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-capsule">
+      <div class="char-meta">
+        <div id="avatar" class="avatar">А</div>
+        <button id="universe-switcher-btn" class="universe-trigger" type="button" aria-expanded="false" aria-label="Выбрать чат или вселенную">
+          <span class="universe-top-line">
+            <span id="header-universe-title" class="char-name">Аватар: Легенда об Аанге</span>
+            <span class="universe-chev" aria-hidden="true">⌄</span>
+          </span>
+          <span id="header-char-sub" class="char-sub">70 лет после войны</span>
+        </button>
+      </div>
+      <div class="header-actions">
+        <button id="btn-memory" class="top-icon-btn" type="button" title="Память и хроника событий" aria-label="Память и хроника событий">
+          <svg viewBox="0 0 24 24">
+            <path d="M7 3.5h7.5L19.5 8.5V20.5H7z"/>
+            <path d="M14.5 3.5v5h5"/>
+            <path d="M10 12h6.5M10 15h6.5M10 18h4"/>
+          </svg>
+          <span id="header-mem-dot" class="mem-dot" aria-hidden="true"></span>
+        </button>
+        <button id="btn-setup" class="top-icon-btn" type="button" title="Создание вселенной и сцены" aria-label="Создание вселенной и сцены">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3.5C12.7 8.4 15.6 11.3 20.5 12C15.6 12.7 12.7 15.6 12 20.5C11.3 15.6 8.4 12.7 3.5 12C8.4 11.3 11.3 8.4 12 3.5Z"/>
+          </svg>
+        </button>
+        <button id="btn-api" class="top-icon-btn" type="button" title="Настройки" aria-label="Настройки">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3.1"/>
+            <path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"/>
+            <path d="M10.2 3.7h3.6l.4 2.1a6.7 6.7 0 0 1 1.7 1l1.9-1.1 2.5 2.5-1.1 1.9a6.7 6.7 0 0 1 1 1.7l2.1.4v3.6l-2.1.4a6.7 6.7 0 0 1-1 1.7l1.1 1.9-2.5 2.5-1.9-1.1a6.7 6.7 0 0 1-1.7 1l-.4 2.1h-3.6l-.4-2.1a6.7 6.7 0 0 1-1.7-1l-1.9 1.1-2.5-2.5 1.1-1.9a6.7 6.7 0 0 1-1-1.7l-2.1-.4v-3.6l2.1-.4a6.7 6.7 0 0 1 1-1.7L5.2 8.3l2.5-2.5 1.9 1.1a6.7 6.7 0 0 1 1.7-1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="universe-dropdown" class="universe-dropdown" role="menu" aria-label="Созданные чаты">
+    <div class="drop-section-label">Созданные чаты</div>
+    <div id="header-chats-dropdown-list"></div>
+    <div class="drop-divider"></div>
+    <button id="drop-new-chat-btn" class="drop-action-btn" type="button">
+      <span>+ Новый чат</span>
+      <span>→</span>
+    </button>
+  </div>
+
+  <div id="memory-modal" class="modal">
+    <div class="modal-header">
+      <button id="close-memory-modal" class="btn-ghost" type="button">✕</button>
+      <span class="modal-title">Память мира</span>
+      <span id="mem-count-badge" class="hint" style="color:#f2d65e; font-size:12px;">0 фактов</span>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label for="mem-new-input" class="field-label">Закрепить важный факт или правило</label>
+        <div class="mem-add-row">
+          <input id="mem-new-input" type="text" lang="ru" placeholder="Например: у героя сломана левая рука или ключ у смотрителя">
+          <button id="mem-add-btn" class="mem-add-btn" type="button">+ Записать</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="mem-summary-input" class="field-label">Базовая завязка и ранние события</label>
+        <textarea id="mem-summary-input" class="mid-box" lang="ru" placeholder="Сводка того, с чего всё началось..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Хроника ходов и событий (ИИ читает её каждый ход)</span>
+        <div id="mem-facts-list" class="mem-list"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="mem-clear-btn" class="btn-danger" type="button">Очистить факты</button>
+      <button id="mem-inspector-btn" class="btn-ai" type="button">World State</button>
+      <button id="mem-save-btn" class="btn-accent" type="button">Сохранить память</button>
+    </div>
+  </div>
+
+  <input id="import-chats-file" type="file" accept=".json,application/json" style="display:none;">
+
+  <div id="settings-modal" class="modal">
+    <div class="modal-header">
+      <button id="close-settings-modal" class="btn-ghost" type="button">✕</button>
+      <span class="modal-title">Настройки</span>
+      <span id="key-pending-badge" class="key-pending-badge" style="display:none;">Не сохранено</span>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <div class="field-label-row">
+          <label for="saved-api-key-select" class="field-label">Сохранённые ключи API</label>
+          <span class="hint" style="font-size:11.5px;">Применится после «Сохранить»</span>
+        </div>
+        <div class="key-vault-box">
+          <div class="key-vault-row">
+            <select id="saved-api-key-select" aria-label="Выбрать сохранённый API ключ">
+              <option value="">— Выбери ключ из списка —</option>
+            </select>
+            <button id="delete-saved-key-btn" class="btn-mini-del" type="button" title="Удалить выбранный ключ">✕</button>
+          </div>
+          <div class="key-vault-input-grid">
+            <input id="new-api-key-label" type="text" maxlength="32" placeholder="Метка (напр. Основной)">
+            <input id="new-api-key-input" type="password" autocomplete="off" placeholder="Вписать новый API ключ (AIza...)">
+          </div>
+          <div class="key-vault-actions">
+            <button id="add-api-key-draft-btn" class="btn-mini-gold" type="button">+ Добавить / обновить в списке</button>
+            <button id="use-key-in-slot1-btn" class="btn-ghost" type="button" style="font-size:12.5px; padding:8px 11px;">В слот 1</button>
+            <button id="use-key-in-slot2-btn" class="btn-ghost" type="button" style="font-size:12.5px; padding:8px 11px;">В слот 2</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="api-key-slot" class="field-label">Активный ключ API</label>
+        <select id="api-key-slot">
+          <option value="0" selected>Ключ 1 (основной)</option>
+          <option value="1">Ключ 2 (резервный)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="api-key" class="field-label">API ключ 1</label>
+        <input id="api-key" type="password" placeholder="Вставь первый ключ API">
+      </div>
+      <div class="field-group">
+        <label for="api-key-2" class="field-label">API ключ 2</label>
+        <input id="api-key-2" type="password" placeholder="Вставь второй ключ API">
+      </div>
+      <div class="field-group">
+        <label for="model-select" class="field-label">Модель</label>
+        <select id="model-select">
+          <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="scene-length-select" class="field-label">Длина сцен (объём ответа ИИ)</label>
+        <select id="scene-length-select">
+          <option value="short">Маленькие (1–2 абзаца, коротко)</option>
+          <option value="medium" selected>Средние (2–4 абзаца, баланс)</option>
+          <option value="long">Большие (подробно, с деталями)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="lore-roam-select" class="field-label">Плавное перемещение Хранителя</label>
+        <select id="lore-roam-select">
+          <option value="1" selected>Включено (спокойный дрейф по краям)</option>
+          <option value="0">Выключено (стоит на месте)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="char-name-input" class="field-label">Место / Сцена</label>
+        <input id="char-name-input" type="text" placeholder="Например: Бастион у Северного Племени Воды">
+      </div>
+      <div class="field-group">
+        <label for="char-prompt-input" class="field-label">Правила мира и окружения</label>
+        <textarea id="char-prompt-input" class="big-box" placeholder="Опиши мир, персонажей вокруг и правила сцены..."></textarea>
+      </div>
+      <span id="status-hint" class="hint">Живой мир готов к игре.</span>
+    </div>
+    <div class="modal-footer">
+      <button id="clear-chat" class="btn-danger" type="button">Очистить чат</button>
+      <button id="save-settings" class="btn-accent" type="button">Сохранить</button>
+    </div>
+  </div>
+
+  <div id="chats-modal" class="modal">
+    <div class="modal-header">
+      <button id="close-chats-modal" class="btn-ghost" type="button">✕</button>
+      <span class="modal-title">Мои чаты</span>
+      <button id="btn-new-chat" class="btn-ai" type="button">+ Новый чат</button>
+    </div>
+    <div class="modal-body">
+      <span class="hint">Переключайся между чатами в разных вселенных — у каждого своя история, долговременная память и статистика.</span>
+      <div id="chats-list" class="chats-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="done-chats-modal" class="btn-accent" type="button">Готово</button>
+    </div>
+  </div>
+
+  <div id="stats-modal" class="modal">
+    <div class="modal-header">
+      <button id="close-stats-modal" class="btn-ghost" type="button">✕</button>
+      <span class="modal-title">Статистика</span>
+      <span id="stat-chat-badge" class="hint" style="color:#f2d65e; font-size:12px;">Чат</span>
+    </div>
+    <div class="modal-body">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Текущая сессия</span>
+          <span id="stat-session" class="stat-value">0с</span>
+          <span class="stat-sub">в активном чате</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Сегодня</span>
+          <span id="stat-today" class="stat-value">0с</span>
+          <span class="stat-sub">за текущий день</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Всего в чате</span>
+          <span id="stat-total" class="stat-value">0с</span>
+          <span class="stat-sub">накопленное время</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Ходов игрока</span>
+          <span id="stat-turns" class="stat-value">0</span>
+          <span id="stat-total-all" class="stat-sub">Всего во всех чатах: 0с</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="done-stats-modal" class="btn-accent" type="button">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="scene-modal" class="modal">
+    <div class="modal-header">
+      <button id="close-scene-modal" class="btn-ghost" type="button">✕</button>
+      <span class="modal-title">Запуск сцены</span>
+      <button id="enhance-scene-btn" class="btn-ai" type="button">
+        <span class="ai-spinner" aria-hidden="true"></span>
+        <span>✨ Улучшить ИИ</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label for="sc-universe" class="field-label">Вселенная<span class="req-star">*</span></label>
+        <select id="sc-universe">
+          <option value="Своя вселенная...">Своя вселенная...</option>
+          <option value="Волчонок">Волчонок</option>
+          <option value="Гарри Поттер">Гарри Поттер</option>
+          <option value="Аватар: Легенда об Аанге">Аватар: Легенда об Аанге</option>
+          <option value="Перси Джексон">Перси Джексон</option>
+          <option value="Тёмное фэнтези">Тёмное фэнтези</option>
+          <option value="Современность">Современность</option>
+        </select>
+      </div>
+      <div id="sc-custom-group" class="field-group">
+        <label for="sc-custom-universe" class="field-label">Название своей вселенной</label>
+        <input id="sc-custom-universe" type="text" placeholder="Например: Аватар: Легенда об Аанге">
+      </div>
+      <div class="field-group">
+        <label for="sc-location" class="field-label">Место действия</label>
+        <input id="sc-location" type="text" placeholder="Например: Старая библиотека или Бастион у...">
+      </div>
+      <div class="field-group">
+        <label for="sc-scene-length" class="field-label">Длина сцен (объём ответа ИИ)</label>
+        <select id="sc-scene-length">
+          <option value="short">Маленькие (1–2 абзаца, коротко)</option>
+          <option value="medium" selected>Средние (2–4 абзаца, баланс)</option>
+          <option value="long">Большие (подробно, с деталями)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <div class="field-label-row">
+          <label for="sc-events" class="field-label">Что произошло / Какие события<span class="req-star">*</span></label>
+          <span id="sc-events-counter" class="char-counter">0/1200</span>
+        </div>
+        <textarea id="sc-events" class="big-box" maxlength="1200" placeholder="Опиши завязку, расклад сил и события..."></textarea>
+      </div>
+      <span id="sc-status" class="hint">Напиши черновик событий и нажми «✨ Улучшить ИИ» для живой завязки.</span>
+    </div>
+    <div class="modal-footer">
+      <button id="start-scene-btn" class="btn-accent" type="button">Начать ролевую</button>
+    </div>
+  </div>
+
+  <div id="persona-modal" class="modal">
+    <div class="modal-header">
+      <button id="close-persona-modal" class="btn-ghost" type="button">✕</button>
+      <span class="modal-title">Твой персонаж</span>
+      <button id="open-create-persona" class="btn-ai" type="button">+ Новая</button>
+    </div>
+    <div id="persona-list" class="modal-body"></div>
+    <div class="modal-footer">
+      <button id="confirm-persona-btn" class="btn-accent" type="button">Выбрать персонажа</button>
+    </div>
+  </div>
+
+  <div id="persona-editor-modal" class="modal">
+    <div class="modal-header">
+      <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+        <button id="back-to-persona-list" class="btn-ghost" type="button">&lt;</button>
+        <span id="editor-title" class="modal-title">Создать персонажа</span>
+      </div>
+      <button id="auto-fill-persona" class="btn-ai" type="button">
+        <span class="ai-spinner" aria-hidden="true"></span>
+        <span>✨ Автозаполнить</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label for="p-universe" class="field-label">Вселенная</label>
+        <select id="p-universe">
+          <option value="Волчонок">Волчонок</option>
+          <option value="Гарри Поттер">Гарри Поттер</option>
+          <option value="Аватар: Легенда об Аанге">Аватар: Легенда об Аанге</option>
+          <option value="Перси Джексон">Перси Джексон</option>
+          <option value="Тёмное фэнтези">Тёмное фэнтези</option>
+          <option value="Современность">Современность</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <div class="field-label-row">
+          <label for="p-name" class="field-label">Имя<span class="req-star">*</span></label>
+          <span id="name-counter" class="char-counter">0/40</span>
+        </div>
+        <input id="p-name" type="text" maxlength="40" placeholder="Имя твоего персонажа">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Пол<span class="req-star">*</span></span>
+        <div class="gender-row">
+          <button type="button" class="gender-btn selected" data-gender="Мужской">Мужской</button>
+          <button type="button" class="gender-btn" data-gender="Женский">Женский</button>
+          <button type="button" class="gender-btn" data-gender="Другие">Другие</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="p-desc" class="field-label">Описание<span class="req-star">*</span></label>
+        <textarea id="p-desc" class="big-box" placeholder="Характер, манеры, история и слабые места..."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="p-age" class="field-label">Возраст</label>
+        <input id="p-age" type="text" placeholder="Возраст">
+      </div>
+      <div class="field-group">
+        <label for="p-appearance" class="field-label">Внешность</label>
+        <textarea id="p-appearance" class="big-box" placeholder="Внешность, одежда, взгляд..."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="p-likes" class="field-label">Нравится</label>
+        <textarea id="p-likes" class="mid-box" placeholder="Что нравится"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="p-dislikes" class="field-label">Неприязни</label>
+        <textarea id="p-dislikes" class="mid-box" placeholder="Что бесит или не нравится"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="p-tags" class="field-label">Этикетки</label>
+        <input id="p-tags" type="text" placeholder="Через запятую">
+      </div>
+      <span id="autofill-status" class="hint">Введи имя и нажми «✨ Автозаполнить».</span>
+    </div>
+    <div class="modal-footer">
+      <button id="save-persona-btn" class="btn-accent" type="button">Сохранить персонажа</button>
+    </div>
+  </div>
+
+  <div id="chat"></div>
+
+  <div class="composer-shell">
+    <div id="plus-drawer" class="plus-drawer" role="region" aria-label="Меню действий">
+      <div class="plus-grid">
+        <button id="plus-universe" class="plus-item is-accent" type="button">
+          <span class="plus-icon">✨</span>
+          <span class="plus-label">Вселенная</span>
+        </button>
+        <button id="plus-chats" class="plus-item" type="button">
+          <span class="plus-icon">💬</span>
+          <span class="plus-label">Чаты</span>
+        </button>
+        <button id="plus-stats" class="plus-item" type="button">
+          <span class="plus-icon">📊</span>
+          <span class="plus-label">Статистика</span>
+        </button>
+        <button id="plus-settings" class="plus-item" type="button">
+          <span class="plus-icon">⚙️</span>
+          <span class="plus-label">Настройки</span>
+        </button>
+        <button id="plus-persona" class="plus-item" type="button">
+          <span class="plus-icon">👤</span>
+          <span id="plus-persona-label" class="plus-label">Персонаж</span>
+        </button>
+        <button id="plus-reload" class="plus-item" type="button">
+          <span class="plus-icon">🔄</span>
+          <span class="plus-label">Перезапуск</span>
+        </button>
+        <button id="plus-twist" class="plus-item" type="button">
+          <span class="plus-icon">🎲</span>
+          <span class="plus-label">Поворот</span>
+        </button>
+        <button id="plus-save-file" class="plus-item is-sync" type="button" title="Скачать файл со всеми чатами">
+          <span class="plus-icon">💾</span>
+          <span class="plus-label">Сохранить</span>
+        </button>
+        <button id="plus-load-file" class="plus-item is-sync" type="button" title="Загрузить файл с чатами">
+          <span class="plus-icon">📂</span>
+          <span class="plus-label">Загрузить</span>
+        </button>
+      </div>
+    </div>
+
+    <form id="input-area" class="capsule-bar">
+      <button id="btn-plus-menu" class="plus-btn" type="button" aria-expanded="false" aria-label="Открыть меню действий">+</button>
+      <textarea id="prompt" rows="1" placeholder="Ход..."></textarea>
+      <button id="capsule-persona-btn" class="persona-pill-btn" type="button" title="Выбрать или сменить персонажа">
+        <span>👤</span>
+        <span id="capsule-persona-name" class="persona-pill-name">Игрок</span>
+      </button>
+      <button id="send" type="submit" aria-label="Отправить ход">➤</button>
+    </form>
+
+    <div class="legacy-hidden-hooks" aria-hidden="true">
+      <div id="header-char-name"></div>
+      <span id="chip-user">👤 Персонаж: Игрок</span>
+      <button id="chip-reload-scene" type="button">🔄 Перезапуск</button>
+      <button id="chip-char" type="button">🎲 Поворот</button>
+      <button id="dock-universe" type="button">Вселенная</button>
+      <button id="dock-chats" type="button">Чаты</button>
+      <button id="dock-stats" type="button">Статистика</button>
+      <button id="dock-settings" type="button">Настройки</button>
+    </div>
+  </div>
+
+  <div id="lore-keeper-root" class="lore-fab-wrap" aria-live="polite">
+    <div id="lore-popover" class="lore-popover" style="display: none;">
+      <div class="lore-popover-head">
+        <span id="lore-badge" class="lore-badge">Хранитель лора</span>
+        <div class="lore-controls">
+          <button id="lore-mode-toggle" class="lore-auto-btn is-on" type="button" title="Переключить режим Хранителя лора">Сарказм</button>
+          <button id="lore-auto-toggle" class="lore-auto-btn is-on" type="button">Авто: каждые 3</button>
+          <button id="lore-close" class="lore-close" type="button" title="Скрыть">✕</button>
+        </div>
+      </div>
+      <div id="lore-text" class="lore-text"></div>
+      <div id="lore-mem-row" class="lore-mem-row">
+        <span id="lore-mem-text" class="lore-mem-text"></span>
+        <button id="lore-mem-pin" class="lore-auto-btn is-on" type="button">+ В память</button>
+      </div>
+    </div>
+
+    <button id="lore-fab" class="lore-fab" type="button" title="Спросить Хранителя лора" aria-label="Спросить Хранителя лора">
+      <svg class="lore-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 38C11 28 16 23 24 23C32 23 37 28 38 38" fill="#252834" stroke="#d8b428" stroke-width="1.6"/>
+        <path d="M12 22C12 12.5 17.5 7 24 7C30.5 7 36 12.5 36 22C36 27.5 31 31 24 31C17 31 12 27.5 12 22Z" fill="#1b1d24" stroke="#e6c86e" stroke-width="1.6"/>
+        <path class="lore-brow-l" d="M16.5 18.5L21.5 19.5" stroke="#f2d65e" stroke-width="1.8" stroke-linecap="round"/>
+        <path class="lore-brow-r" d="M26.5 19.5L31.5 18.5" stroke="#f2d65e" stroke-width="1.8" stroke-linecap="round"/>
+        <circle class="lore-eye" cx="19" cy="22.5" r="2" fill="#f6df7e"/>
+        <circle class="lore-eye" cx="29" cy="22.5" r="2" fill="#f6df7e"/>
+        <path d="M20.5 27.5C22.5 28.5 25.5 28.5 27.5 27.2" stroke="#c9b79c" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    (function() {
+      const splash = document.getElementById('inrole-splash');
+      const bgCanvas = document.getElementById('splash-canvas');
+      const orbCanvas = document.getElementById('splash-orb-canvas');
+      if (!splash) return;
+
+      try {
+        if (sessionStorage.getItem('inrole_splash_session') === '1') {
+          splash.style.display = 'none';
+          return;
+        }
+        sessionStorage.setItem('inrole_splash_session', '1');
+      } catch (e) {}
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let rafId = null;
+      let dismissed = false;
+      let startTime = null;
+
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      if (!reduced && bgCanvas && bgCanvas.getContext && orbCanvas && orbCanvas.getContext) {
+        const bgCtx = bgCanvas.getContext('2d');
+        const orbCtx = orbCanvas.getContext('2d');
+        let w = 0, h = 0, dpr = 1;
+        let stars = [];
+        let nebulae = [];
+        let ribbons = [];
+        let orbSparks = [];
+
+        function initScene() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = splash.clientWidth || window.innerWidth || 390;
+          h = splash.clientHeight || window.innerHeight || 844;
+          bgCanvas.width = Math.floor(w * dpr);
+          bgCanvas.height = Math.floor(h * dpr);
+          bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          stars = Array.from({ length: 130 }, function() {
+            return {
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 0.5 + Math.random() * 1.8,
+              a: 0.25 + Math.random() * 0.75,
+              tw: 0.014 + Math.random() * 0.028,
+              ph: Math.random() * Math.PI * 2,
+              gold: Math.random() < 0.22
+            };
+          });
+
+          nebulae = [
+            { x: w * 0.82, y: h * 0.26, rx: w * 0.42, ry: h * 0.18, rot: -0.35, c: '122, 46, 184' },
+            { x: w * 0.22, y: h * 0.76, rx: w * 0.48, ry: h * 0.22, rot: 0.25,  c: '96, 34, 156' },
+            { x: w * 0.74, y: h * 0.82, rx: w * 0.36, ry: h * 0.16, rot: -0.2,  c: '76, 30, 132' }
+          ];
+
+          const size = 520;
+          orbCanvas.width = size;
+          orbCanvas.height = size;
+          ribbons = Array.from({ length: 7 }, function(_, i) {
+            return {
+              phase: i * 0.9,
+              radius: 155 + (i % 3) * 32,
+              amp: 24 + (i % 4) * 10,
+              speed: (i % 2 === 0 ? 1 : -1) * (0.007 + i * 0.0015),
+              width: 1.5 + (i % 3) * 1.1
+            };
+          });
+
+          orbSparks = Array.from({ length: 85 }, function() {
+            const ang = Math.random() * Math.PI * 2;
+            const rad = Math.sqrt(Math.random()) * 228;
+            return {
+              ang: ang,
+              rad: rad,
+              vr: (Math.random() - 0.5) * 0.32,
+              va: 0.0035 + Math.random() * 0.011,
+              r: 0.8 + Math.random() * 2.4,
+              ph: Math.random() * Math.PI * 2
+            };
+          });
+        }
+
+        initScene();
+        window.addEventListener('resize', initScene);
+
+        function drawBg(t, mix) {
+          bgCtx.clearRect(0, 0, w, h);
+
+          nebulae.forEach(function(n, idx) {
+            bgCtx.save();
+            bgCtx.translate(n.x, n.y);
+            bgCtx.rotate(n.rot + Math.sin(t * 0.0002 + idx) * 0.04);
+            const pulse = 0.88 + 0.14 * Math.sin(t * 0.0007 + idx * 1.4);
+            const g = bgCtx.createRadialGradient(0, 0, 10, 0, 0, Math.max(n.rx, n.ry));
+            g.addColorStop(0, 'rgba(' + n.c + ', ' + (0.26 * mix * pulse).toFixed(3) + ')');
+            g.addColorStop(0.55, 'rgba(' + n.c + ', ' + (0.10 * mix * pulse).toFixed(3) + ')');
+            g.addColorStop(1, 'rgba(' + n.c + ', 0)');
+            bgCtx.fillStyle = g;
+            bgCtx.beginPath();
+            bgCtx.ellipse(0, 0, n.rx, n.ry, 0, 0, Math.PI * 2);
+            bgCtx.fill();
+            bgCtx.restore();
+          });
+
+          stars.forEach(function(s) {
+            s.ph += s.tw;
+            const alpha = s.a * mix * (0.55 + 0.45 * Math.sin(s.ph));
+            bgCtx.beginPath();
+            bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            bgCtx.fillStyle = s.gold
+              ? 'rgba(252, 224, 146, ' + alpha.toFixed(3) + ')'
+              : 'rgba(232, 226, 255, ' + alpha.toFixed(3) + ')';
+            bgCtx.fill();
+          });
+        }
+
+        function drawOrb(t, mix) {
+          const c = 260;
+          const maxR = 248;
+          orbCtx.clearRect(0, 0, 520, 520);
+
+          orbCtx.save();
+          orbCtx.beginPath();
+          orbCtx.arc(c, c, maxR, 0, Math.PI * 2);
+          orbCtx.clip();
+
+          const glowBreath = 0.82 + 0.24 * Math.sin(t * 0.0014);
+          const coreGlow = orbCtx.createRadialGradient(c, c + 36, 12, c, c, maxR);
+          coreGlow.addColorStop(0, 'rgba(255, 224, 124, ' + (0.36 * mix * glowBreath).toFixed(3) + ')');
+          coreGlow.addColorStop(0.55, 'rgba(154, 102, 28, ' + (0.14 * mix * glowBreath).toFixed(3) + ')');
+          coreGlow.addColorStop(1, 'rgba(10, 7, 16, 0.85)');
+          orbCtx.fillStyle = coreGlow;
+          orbCtx.fillRect(0, 0, 520, 520);
+
+          ribbons.forEach(function(rb, idx) {
+            rb.phase += rb.speed;
+            orbCtx.beginPath();
+            for (let a = 0; a <= Math.PI * 2 + 0.12; a += 0.12) {
+              const wave = Math.sin(a * 2 + rb.phase) * rb.amp;
+              const r = rb.radius + wave;
+              const x = c + Math.cos(a + rb.phase * 0.35) * r * 0.96;
+              const y = c + Math.sin(a + rb.phase * 0.35) * r * 0.72 + Math.sin(t * 0.001 + idx) * 14;
+              if (a === 0) orbCtx.moveTo(x, y);
+              else orbCtx.lineTo(x, y);
+            }
+            const ribbonAlpha = (idx % 2 === 0 ? 0.46 : 0.35) * (0.85 + 0.15 * Math.sin(t * 0.0016 + idx));
+            orbCtx.strokeStyle = idx % 2 === 0
+              ? 'rgba(255, 228, 134, ' + (ribbonAlpha * mix).toFixed(3) + ')'
+              : 'rgba(226, 166, 48, ' + (ribbonAlpha * mix).toFixed(3) + ')';
+            orbCtx.lineWidth = rb.width;
+            orbCtx.stroke();
+          });
+
+          orbSparks.forEach(function(p) {
+            p.ang += p.va;
+            p.rad += p.vr;
+            if (p.rad > 236) p.rad = 40;
+            if (p.rad < 24) p.rad = 220;
+            p.ph += 0.04;
+            const alpha = mix * (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(p.ph)));
+            const x = c + Math.cos(p.ang) * p.rad;
+            const y = c + Math.sin(p.ang) * p.rad * 0.88 + 18;
+            orbCtx.beginPath();
+            orbCtx.arc(x, y, p.r, 0, Math.PI * 2);
+            orbCtx.fillStyle = 'rgba(255, 236, 168, ' + alpha.toFixed(3) + ')';
+            orbCtx.fill();
+          });
+
+          orbCtx.restore();
+        }
+
+        function loop(t) {
+          if (dismissed) return;
+          if (!startTime) startTime = t || 0;
+          const elapsed = Math.max(0, (t || 0) - startTime);
+          const mix = easeInOutCubic(Math.min(1, elapsed / 1350));
+          drawBg(t || 0, mix);
+          drawOrb(t || 0, mix);
+          rafId = requestAnimationFrame(loop);
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        splash.classList.add('is-leaving');
+        setTimeout(function() {
+          if (rafId) cancelAnimationFrame(rafId);
+          splash.classList.add('is-gone');
+          if (splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 820);
+      }
+
+      splash.addEventListener('click', dismissSplash);
+      setTimeout(dismissSplash, 4800);
+    })();
+  </script>
+
+  <script src="subscription.js"></script>
+  <script src="persona.js"></script>
+  <script src="wizard.js"></script>
+  <script src="app.js"></script>
+  <script src="lorekeeper.js"></script>
+
+  <script>
+    (function() {
+      const chatEl = document.getElementById('chat');
+      if (!chatEl) return;
+
+      function addRetryUnderUser(userWrap) {
+        if (!userWrap || userWrap.querySelector('.retry-inline-btn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'retry-inline-btn';
+        btn.textContent = 'Повторить';
+        btn.style.alignSelf = 'flex-end';
+        btn.style.marginTop = '4px';
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const sendBtn = document.getElementById('send');
+          const input = document.getElementById('prompt');
+          if (input && userWrap.querySelector('.bubble')) {
+            input.value = userWrap.querySelector('.bubble').textContent.trim();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          if (sendBtn) sendBtn.click();
+          btn.disabled = true;
+          btn.textContent = '...';
+        });
+        userWrap.appendChild(btn);
+      }
+
+      const obs = new MutationObserver(function() {
+        const errors = chatEl.querySelectorAll('.msg-wrap.bot.error, .msg-wrap.error');
+        errors.forEach(function(errWrap) {
+          let prev = errWrap.previousElementSibling;
+          while (prev && !prev.classList.contains('user')) {
+            prev = prev.previousElementSibling;
+          }
+          if (prev && prev.classList.contains('user')) {
+            addRetryUnderUser(prev);
+          }
+        });
+      });
+      obs.observe(chatEl, { childList: true, subtree: true });
+    })();
+  </script>
+
+  <script>
+    (function() {
+      function addSummarizeBtn() {
+        if (document.getElementById('btn-summarize-history')) return;
+        const plusGrid = document.querySelector('#plus-drawer .plus-grid');
+        if (!plusGrid) return;
+        const btn = document.createElement('button');
+        btn.id = 'btn-summarize-history';
+        btn.className = 'plus-item';
+        btn.type = 'button';
+        btn.innerHTML = '<span class="plus-icon">📜</span><span class="plus-label">Сократить историю</span>';
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const drawer = document.getElementById('plus-drawer');
+          if (drawer) drawer.classList.remove('open');
+          try {
+            if (window.RoleplayMemory && typeof window.RoleplayMemory.addFact === 'function') {
+              window.RoleplayMemory.addFact('Сводка: ключевые события сжаты по запросу игрока.');
+            }
+          } catch (err) {}
+          alert('История будет сжата при следующем ответе ИИ (завязка и «Никогда не забывать» сохраняются).');
+        });
+        plusGrid.appendChild(btn);
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', addSummarizeBtn);
+      } else {
+        addSummarizeBtn();
+      }
+    })();
+  </script>
+
+  <script>
+    (function() {
+      const KEY_CFG = 'rp_final_cfg';
+      const KEY_HISTORY = 'rp_final_history';
+      const KEY_CHATS = 'rp_chats_store_v1';
+      const KEY_ACTIVE_CHAT = 'rp_active_chat_id_v1';
+      const KEY_SCENE_LEN = 'rp_scene_length';
+      const KEY_LORE_ROAM = 'rp_lore_roam_v1';
+      const KEY_SAVED_KEYS = 'rp_saved_api_keys_v1';
+      const FALLBACK_KEY = '';
+      const FALLBACK_MODEL = 'gemini-2.5-flash';
+
+      const sceneLenSelect = document.getElementById('scene-length-select');
+      const scSceneLenSelect = document.getElementById('sc-scene-length');
+      const loreRoamSelect = document.getElementById('lore-roam-select');
+
+      function getSceneLengthKey() {
+        try {
+          const val = localStorage.getItem(KEY_SCENE_LEN) || 'medium';
+          return (val === 'short' || val === 'medium' || val === 'long') ? val : 'medium';
+        } catch (e) { return 'medium'; }
+      }
+
+      function syncSceneLengthSelects(val) {
+        const key = (val === 'short' || val === 'medium' || val === 'long') ? val : 'medium';
+        try { localStorage.setItem(KEY_SCENE_LEN, key); } catch (e) {}
+        if (sceneLenSelect && sceneLenSelect.value !== key) sceneLenSelect.value = key;
+        if (scSceneLenSelect && scSceneLenSelect.value !== key) scSceneLenSelect.value = key;
+        try {
+          if (window.RoleplayMemoryInspector && typeof window.RoleplayMemoryInspector.setPacing === 'function') {
+            window.RoleplayMemoryInspector.setPacing(key);
+          }
+        } catch (e) {}
+      }
+
+      function syncLoreRoamSelect() {
+        if (!loreRoamSelect) return;
+        let val = '0';
+        try { val = localStorage.getItem(KEY_LORE_ROAM) === '1' ? '1' : '0'; } catch (e) {}
+        loreRoamSelect.value = val;
+        try {
+          if (window.LoreKeeperRoam && typeof window.LoreKeeperRoam.setEnabled === 'function') {
+            window.LoreKeeperRoam.setEnabled(val === '1');
+          }
+        } catch (e) {}
+      }
+
+      syncSceneLengthSelects(getSceneLengthKey());
+      if (sceneLenSelect) sceneLenSelect.addEventListener('change', function() { syncSceneLengthSelects(sceneLenSelect.value); });
+      if (scSceneLenSelect) scSceneLenSelect.addEventListener('change', function() { syncSceneLengthSelects(scSceneLenSelect.value); });
+
+      syncLoreRoamSelect();
+      if (loreRoamSelect) {
+        loreRoamSelect.addEventListener('change', function() {
+          try { localStorage.setItem(KEY_LORE_ROAM, loreRoamSelect.value === '1' ? '1' : '0'); } catch (e) {}
+          syncLoreRoamSelect();
+        });
+      }
+
+      let rafViewportId = null;
+      function syncViewportHeight() {
+        if (!window.visualViewport || rafViewportId) return;
+        rafViewportId = requestAnimationFrame(function() {
+          rafViewportId = null;
+          const vv = window.visualViewport;
+          const topOffset = Math.max(0, vv.offsetTop || 0);
+          document.body.style.height = vv.height + 'px';
+          document.body.style.transform = topOffset ? ('translate3d(0,' + topOffset + 'px,0)') : '';
+        });
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncViewportHeight);
+        window.visualViewport.addEventListener('scroll', syncViewportHeight);
+      }
+
+      function readCfg() {
+        try { return JSON.parse(localStorage.getItem(KEY_CFG) || '{}') || {}; } catch (e) { return {}; }
+      }
+      function readChatsStore() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(KEY_CHATS) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+      function getActiveChatId() {
+        try { return localStorage.getItem(KEY_ACTIVE_CHAT) || ''; } catch (e) { return ''; }
+      }
+
+      const savedKeySelect = document.getElementById('saved-api-key-select');
+      const deleteSavedKeyBtn = document.getElementById('delete-saved-key-btn');
+      const newKeyLabelInput = document.getElementById('new-api-key-label');
+      const newKeyInput = document.getElementById('new-api-key-input');
+      const addKeyDraftBtn = document.getElementById('add-api-key-draft-btn');
+      const useKeySlot1Btn = document.getElementById('use-key-in-slot1-btn');
+      const useKeySlot2Btn = document.getElementById('use-key-in-slot2-btn');
+      const keyPendingBadge = document.getElementById('key-pending-badge');
+      const apiKeySlotSelect = document.getElementById('api-key-slot');
+      const apiKey1Input = document.getElementById('api-key');
+      const apiKey2Input = document.getElementById('api-key-2');
+      const statusHint = document.getElementById('status-hint');
+
+      let draftVaultKeys = [];
+      let vaultDirty = false;
+
+      function maskKey(k) {
+        const s = String(k || '').trim();
+        if (s.length <= 10) return s ? '••••' : '';
+        return s.slice(0, 6) + '…' + s.slice(-4);
+      }
+
+      function readStoredVault() {
+        let list = [];
+        try {
+          const raw = JSON.parse(localStorage.getItem(KEY_SAVED_KEYS) || '[]');
+          if (Array.isArray(raw)) list = raw;
+        } catch (e) {}
+
+        const cfg = readCfg();
+        const seeds = [
+          { label: 'Ключ 1', key: String(cfg.apiKey || '').trim() },
+          { label: 'Ключ 2', key: String(cfg.apiKey2 || '').trim() }
+        ];
+        seeds.forEach(function(seed) {
+          if (!seed.key) return;
+          const exists = list.some(function(item) { return item && item.key === seed.key; });
+          if (!exists) list.push({ id: 'k_' + Math.random().toString(36).slice(2, 9), label: seed.label, key: seed.key });
+        });
+        return list;
+      }
+
+      function setVaultDirty(dirty) {
+        vaultDirty = !!dirty;
+        if (keyPendingBadge) keyPendingBadge.style.display = vaultDirty ? 'inline-flex' : 'none';
+      }
+
+      function renderVaultSelect(selectedKey) {
+        if (!savedKeySelect) return;
+        const currentActive = selectedKey !== undefined
+          ? selectedKey
+          : ((apiKeySlotSelect && apiKeySlotSelect.value === '1' ? apiKey2Input && apiKey2Input.value : apiKey1Input && apiKey1Input.value) || '').trim();
+
+        savedKeySelect.innerHTML = '';
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = draftVaultKeys.length ? '— Выбери ключ из списка —' : '— Пока нет сохранённых ключей —';
+        savedKeySelect.appendChild(ph);
+
+        draftVaultKeys.forEach(function(item, idx) {
+          const opt = document.createElement('option');
+          opt.value = item.key;
+          opt.textContent = (item.label || ('Ключ ' + (idx + 1))) + ' (' + maskKey(item.key) + ')';
+          if (item.key && item.key === currentActive) opt.selected = true;
+          savedKeySelect.appendChild(opt);
+        });
+      }
+
+      function initKeyVaultDraft() {
+        draftVaultKeys = readStoredVault();
+        setVaultDirty(false);
+        const activeVal = (apiKeySlotSelect && apiKeySlotSelect.value === '1' ? apiKey2Input && apiKey2Input.value : apiKey1Input && apiKey1Input.value) || '';
+        renderVaultSelect(activeVal.trim());
+      }
+
+      function applySelectedKeyToActiveSlot() {
+        if (!savedKeySelect) return;
+        const chosen = String(savedKeySelect.value || '').trim();
+        if (!chosen) return;
+        const slot = apiKeySlotSelect && apiKeySlotSelect.value === '1' ? '1' : '0';
+        if (slot === '1') {
+          if (apiKey2Input) apiKey2Input.value = chosen;
+        } else {
+          if (apiKey1Input) apiKey1Input.value = chosen;
+        }
+        setVaultDirty(true);
+        if (statusHint) statusHint.textContent = 'Выбран ключ ' + maskKey(chosen) + '. Нажми «Сохранить», чтобы применить.';
+      }
+
+      if (savedKeySelect) savedKeySelect.addEventListener('change', applySelectedKeyToActiveSlot);
+
+      if (addKeyDraftBtn) {
+        addKeyDraftBtn.addEventListener('click', function() {
+          const rawKey = String((newKeyInput && newKeyInput.value) || '').trim();
+          if (!rawKey) {
+            if (statusHint) statusHint.textContent = 'Сначала впиши новый API ключ.';
+            return;
+          }
+          const label = String((newKeyLabelInput && newKeyLabelInput.value) || '').trim() || ('Ключ ' + (draftVaultKeys.length + 1));
+          const existingIdx = draftVaultKeys.findIndex(function(item) { return item.key === rawKey; });
+          if (existingIdx >= 0) {
+            draftVaultKeys[existingIdx].label = label;
+          } else {
+            draftVaultKeys.push({ id: 'k_' + Date.now().toString(36), label: label, key: rawKey });
+          }
+
+          const slot = apiKeySlotSelect && apiKeySlotSelect.value === '1' ? '1' : '0';
+          if (slot === '1') {
+            if (apiKey2Input) apiKey2Input.value = rawKey;
+          } else {
+            if (apiKey1Input) apiKey1Input.value = rawKey;
+          }
+
+          if (newKeyInput) newKeyInput.value = '';
+          if (newKeyLabelInput) newKeyLabelInput.value = '';
+          setVaultDirty(true);
+          renderVaultSelect(rawKey);
+          if (statusHint) statusHint.textContent = 'Ключ «' + label + '» добавлен в черновик. Нажми «Сохранить», чтобы закрепить.';
+        });
+      }
+
+      if (deleteSavedKeyBtn) {
+        deleteSavedKeyBtn.addEventListener('click', function() {
+          if (!savedKeySelect || !savedKeySelect.value) return;
+          const targetKey = savedKeySelect.value;
+          draftVaultKeys = draftVaultKeys.filter(function(item) { return item.key !== targetKey; });
+          setVaultDirty(true);
+          renderVaultSelect('');
+          if (statusHint) statusHint.textContent = 'Ключ удалён из черновика. Нажми «Сохранить», чтобы подтвердить.';
+        });
+      }
+
+      if (useKeySlot1Btn) {
+        useKeySlot1Btn.addEventListener('click', function() {
+          const chosen = String((savedKeySelect && savedKeySelect.value) || '').trim();
+          if (!chosen) return;
+          if (apiKey1Input) apiKey1Input.value = chosen;
+          if (apiKeySlotSelect) apiKeySlotSelect.value = '0';
+          setVaultDirty(true);
+          if (statusHint) statusHint.textContent = 'Ключ назначен в Слот 1 (основной). Нажми «Сохранить».';
+        });
+      }
+
+      if (useKeySlot2Btn) {
+        useKeySlot2Btn.addEventListener('click', function() {
+          const chosen = String((savedKeySelect && savedKeySelect.value) || '').trim();
+          if (!chosen) return;
+          if (apiKey2Input) apiKey2Input.value = chosen;
+          if (apiKeySlotSelect) apiKeySlotSelect.value = '1';
+          setVaultDirty(true);
+          if (statusHint) statusHint.textContent = 'Ключ назначен в Слот 2 (резервный). Нажми «Сохранить».';
+        });
+      }
+
+      [apiKey1Input, apiKey2Input, apiKeySlotSelect].forEach(function(el) {
+        if (!el) return;
+        el.addEventListener('change', function() { setVaultDirty(true); });
+        el.addEventListener('input', function() { setVaultDirty(true); });
+      });
+
+      const btnApi = document.getElementById('btn-api');
+      const settingsModal = document.getElementById('settings-modal');
+      const closeSettingsBtn = document.getElementById('close-settings-modal');
+      const saveSettingsBtn = document.getElementById('save-settings');
+
+      if (btnApi && settingsModal) {
+        btnApi.addEventListener('click', function() {
+          setPlusDrawerOpen(false);
+          setUniverseDropdownOpen(false);
+          setTimeout(initKeyVaultDraft, 40);
+          settingsModal.classList.remove('closing');
+          settingsModal.classList.add('open');
+        });
+      }
+      if (closeSettingsBtn && settingsModal) {
+        closeSettingsBtn.addEventListener('click', function() {
+          settingsModal.classList.add('closing');
+          setTimeout(function() {
+            settingsModal.classList.remove('open');
+            settingsModal.classList.remove('closing');
+          }, 180);
+        });
+      }
+      if (saveSettingsBtn) {
+        saveSettingsBtn.addEventListener('click', function() {
+          const k1 = String((apiKey1Input && apiKey1Input.value) || '').trim();
+          const k2 = String((apiKey2Input && apiKey2Input.value) || '').trim();
+          [k1, k2].forEach(function(k, i) {
+            if (!k) return;
+            if (!draftVaultKeys.some(function(item) { return item.key === k; })) {
+              draftVaultKeys.push({ id: 'k_' + (Date.now() + i).toString(36), label: 'Ключ ' + (i + 1), key: k });
+            }
+          });
+          try { localStorage.setItem(KEY_SAVED_KEYS, JSON.stringify(draftVaultKeys)); } catch (e) {}
+          setVaultDirty(false);
+        });
+      }
+
+      const btnMemory = document.getElementById('btn-memory');
+      const headerMemDot = document.getElementById('header-mem-dot');
+      const memoryModal = document.getElementById('memory-modal');
+      const closeMemoryBtn = document.getElementById('close-memory-modal');
+      const memCountBadge = document.getElementById('mem-count-badge');
+      const memNewInput = document.getElementById('mem-new-input');
+      const memAddBtn = document.getElementById('mem-add-btn');
+      const memSummaryInput = document.getElementById('mem-summary-input');
+      const memFactsList = document.getElementById('mem-facts-list');
+      const memClearBtn = document.getElementById('mem-clear-btn');
+      const memInspectorBtn = document.getElementById('mem-inspector-btn');
+      const memSaveBtn = document.getElementById('mem-save-btn');
+
+      function syncMemoryIndicator() {
+        let facts = [];
+        try {
+          facts = (window.RoleplayMemory && typeof window.RoleplayMemory.getFacts === 'function' && window.RoleplayMemory.getFacts()) || [];
+        } catch (e) {}
+        if (headerMemDot) headerMemDot.classList.toggle('has-facts', facts.length > 0);
+        if (memCountBadge) {
+          memCountBadge.textContent = facts.length + ' ' + (facts.length === 1 ? 'факт' : (facts.length >= 2 && facts.length <= 4 ? 'факта' : 'фактов'));
+        }
+      }
+
+      function renderMemoryModal() {
+        if (!memFactsList || !window.RoleplayMemory) return;
+        const facts = window.RoleplayMemory.getFacts();
+        if (memSummaryInput) memSummaryInput.value = window.RoleplayMemory.getSummary() || '';
+        syncMemoryIndicator();
+        memFactsList.innerHTML = '';
+
+        if (!facts.length) {
+          const empty = document.createElement('div');
+          empty.className = 'mem-empty';
+          empty.textContent = 'Факты будут сами собираться по мере ходов — или запиши важную деталь вручную выше.';
+          memFactsList.appendChild(empty);
+          return;
+        }
+
+        facts.forEach(function(fact, idx) {
+          const card = document.createElement('div');
+          card.className = 'mem-card';
+          card.style.animationDelay = Math.min(idx * 25, 220) + 'ms';
+
+          const textDiv = document.createElement('div');
+          textDiv.className = 'mem-fact-text';
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'mem-fact-idx';
+          numSpan.textContent = '#' + (idx + 1);
+
+          textDiv.appendChild(numSpan);
+          textDiv.appendChild(document.createTextNode(fact));
+
+          const actions = document.createElement('div');
+          actions.className = 'mem-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'mem-icon-mini';
+          editBtn.title = 'Редактировать факт';
+          editBtn.textContent = '✎';
+          editBtn.onclick = function() {
+            const updated = prompt('Измени запись в памяти:', fact);
+            if (updated !== null) {
+              window.RoleplayMemory.updateFact(idx, updated);
+              renderMemoryModal();
+            }
+          };
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mem-icon-mini del';
+          delBtn.title = 'Удалить факт';
+          delBtn.textContent = '✕';
+          delBtn.onclick = function() {
+            window.RoleplayMemory.removeFact(idx);
+            renderMemoryModal();
+          };
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(textDiv);
+          card.appendChild(actions);
+          memFactsList.appendChild(card);
+        });
+      }
+
+      function openMemoryModal() {
+        if (!memoryModal) return;
+        setPlusDrawerOpen(false);
+        setUniverseDropdownOpen(false);
+        renderMemoryModal();
+        memoryModal.classList.remove('closing');
+        memoryModal.classList.add('open');
+      }
+
+      function closeMemoryModal() {
+        if (!memoryModal || !memoryModal.classList.contains('open')) return;
+        memoryModal.classList.add('closing');
+        setTimeout(function() {
+          memoryModal.classList.remove('open');
+          memoryModal.classList.remove('closing');
+        }, 180);
+      }
+
+      if (btnMemory) btnMemory.addEventListener('click', openMemoryModal);
+      if (closeMemoryBtn) closeMemoryBtn.addEventListener('click', closeMemoryModal);
+
+      if (memAddBtn && memNewInput) {
+        memAddBtn.addEventListener('click', function() {
+          if (!window.RoleplayMemory) return;
+          if (window.RoleplayMemory.addFact(memNewInput.value)) {
+            memNewInput.value = '';
+            renderMemoryModal();
+          }
+        });
+        memNewInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            memAddBtn.click();
+          }
+        });
+      }
+
+      if (memClearBtn) {
+        memClearBtn.addEventListener('click', function() {
+          if (!window.RoleplayMemory) return;
+          window.RoleplayMemory.clearFacts();
+          renderMemoryModal();
+        });
+      }
+
+      if (memInspectorBtn) {
+        memInspectorBtn.addEventListener('click', function() {
+          closeMemoryModal();
+          if (window.RoleplayMemoryInspector && typeof window.RoleplayMemoryInspector.open === 'function') {
+            window.RoleplayMemoryInspector.open();
+          }
+        });
+      }
+
+      if (memSaveBtn) {
+        memSaveBtn.addEventListener('click', function() {
+          if (window.RoleplayMemory && memSummaryInput) {
+            window.RoleplayMemory.setSummary(memSummaryInput.value);
+          }
+          syncMemoryIndicator();
+          closeMemoryModal();
+        });
+      }
+
+      const universeBtn = document.getElementById('universe-switcher-btn');
+      const universeDropdown = document.getElementById('universe-dropdown');
+      const headerUniverseTitle = document.getElementById('header-universe-title');
+      const headerCharSub = document.getElementById('header-char-sub');
+      const avatarEl = document.getElementById('avatar');
+      const dropChatsBox = document.getElementById('header-chats-dropdown-list');
+      const dropNewChatBtn = document.getElementById('drop-new-chat-btn');
+
+      function setUniverseDropdownOpen(open) {
+        if (!universeDropdown || !universeBtn) return;
+        const isOpen = !!open;
+        if (isOpen) renderHeaderChatsDropdown();
+        universeDropdown.classList.toggle('open', isOpen);
+        universeBtn.classList.toggle('is-open', isOpen);
+        universeBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+
+      function renderHeaderChatsDropdown() {
+        if (!dropChatsBox) return;
+        const chats = readChatsStore();
+        const activeId = getActiveChatId();
+        dropChatsBox.innerHTML = '';
+
+        if (!chats.length) {
+          const empty = document.createElement('div');
+          empty.className = 'drop-chat-meta';
+          empty.style.padding = '8px 10px';
+          empty.textContent = 'Чатов пока нет';
+          dropChatsBox.appendChild(empty);
+          return;
+        }
+
+        chats.forEach(function(ch) {
+          const isActive = ch.id === activeId;
+          const c = (ch && ch.cfg) || {};
+          const univ = c.universe && c.universe !== 'Своя вселенная...'
+            ? c.universe
+            : (c.customUniverse || c.charName || 'Новый чат');
+          const sub = c.charName || c.location || 'Живой мир';
+          const turns = Array.isArray(ch.history)
+            ? ch.history.filter(function(m) { return m && m.sender === 'user'; }).length
+            : 0;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'drop-chat-btn' + (isActive ? ' active' : '');
+          btn.setAttribute('role', 'menuitem');
+
+          const texts = document.createElement('div');
+          texts.className = 'drop-chat-texts';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'drop-chat-title';
+          titleEl.textContent = univ;
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'drop-chat-meta';
+          metaEl.textContent = sub + ' · ходов: ' + turns;
+
+          texts.appendChild(titleEl);
+          texts.appendChild(metaEl);
+          btn.appendChild(texts);
+
+          if (isActive) {
+            const check = document.createElement('span');
+            check.className = 'drop-chat-check';
+            check.textContent = '✓';
+            btn.appendChild(check);
+          }
+
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            setUniverseDropdownOpen(false);
+            if (isActive) return;
+            const chatsModalList = document.getElementById('chats-list');
+            if (chatsModalList) {
+              const items = chatsModalList.querySelectorAll('.chat-item');
+              const idx = chats.findIndex(function(item) { return item.id === ch.id; });
+              if (idx >= 0 && items[idx]) {
+                items[idx].click();
+                syncUniverseHeader();
+                return;
+              }
+            }
+            try { localStorage.setItem(KEY_ACTIVE_CHAT, ch.id); } catch (err) {}
+            location.reload();
+          });
+
+          dropChatsBox.appendChild(btn);
+        });
+      }
+
+      function syncUniverseHeader() {
+        const cfg = readCfg();
+        const chats = readChatsStore();
+        const activeId = getActiveChatId();
+        const activeChat = chats.find(function(c) { return c.id === activeId; });
+        const effectiveCfg = (activeChat && activeChat.cfg) || cfg;
+
+        const universeLabel = effectiveCfg.universe && effectiveCfg.universe !== 'Своя вселенная...'
+          ? effectiveCfg.universe
+          : (effectiveCfg.customUniverse || effectiveCfg.charName || 'Живой мир');
+        const rawSub = effectiveCfg.location || effectiveCfg.charName || '';
+        const subLabel = (rawSub && rawSub !== universeLabel && !rawSub.startsWith(universeLabel))
+          ? rawSub
+          : 'Живые события и персонажи';
+
+        if (headerUniverseTitle) headerUniverseTitle.textContent = universeLabel;
+        if (headerCharSub) headerCharSub.textContent = subLabel;
+        if (avatarEl) avatarEl.textContent = (universeLabel || 'М').trim().charAt(0).toUpperCase();
+        if (universeDropdown && universeDropdown.classList.contains('open')) renderHeaderChatsDropdown();
+        syncMemoryIndicator();
+      }
+
+      if (universeBtn) {
+        universeBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          setPlusDrawerOpen(false);
+          setUniverseDropdownOpen(!universeDropdown.classList.contains('open'));
+        });
+      }
+
+      if (dropNewChatBtn) {
+        dropNewChatBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          setUniverseDropdownOpen(false);
+          const newBtn = document.getElementById('btn-new-chat');
+          if (newBtn) newBtn.click();
+          setTimeout(syncUniverseHeader, 50);
+        });
+      }
+
+      const capsulePersonaBtn = document.getElementById('capsule-persona-btn');
+      const capsulePersonaName = document.getElementById('capsule-persona-name');
+      const plusPersonaLabel = document.getElementById('plus-persona-label');
+      const personaModal = document.getElementById('persona-modal');
+
+      function openPersonaPicker() {
+        try {
+          if (window.PersonaModule && typeof window.PersonaModule.openModal === 'function') {
+            window.PersonaModule.openModal();
+            return;
+          }
+        } catch (e) {}
+        if (personaModal) {
+          personaModal.classList.remove('closing');
+          personaModal.classList.add('open');
+        }
+      }
+
+      if (capsulePersonaBtn) {
+        capsulePersonaBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          setPlusDrawerOpen(false);
+          setUniverseDropdownOpen(false);
+          openPersonaPicker();
+        });
+      }
+
+      function syncPersonaLabels() {
+        let pName = 'Игрок';
+        try {
+          if (window.PersonaModule && typeof window.PersonaModule.getActivePersona === 'function') {
+            const p = window.PersonaModule.getActivePersona();
+            if (p && p.name) pName = p.name;
+          }
+        } catch (e) {}
+        if (capsulePersonaName) capsulePersonaName.textContent = pName;
+        if (plusPersonaLabel) plusPersonaLabel.textContent = pName;
+      }
+
+      syncPersonaLabels();
+      try {
+        if (window.PersonaModule && typeof window.PersonaModule.onChange === 'function') {
+          window.PersonaModule.onChange(syncPersonaLabels);
+        }
+      } catch (e) {}
+
+      const plusBtn = document.getElementById('btn-plus-menu');
+      const plusDrawer = document.getElementById('plus-drawer');
+      const loreWrap = document.getElementById('lore-keeper-root');
+      const chatEl = document.getElementById('chat');
+
+      function setPlusDrawerOpen(open) {
+        if (!plusDrawer || !plusBtn) return;
+        const isOpen = !!open;
+        plusDrawer.classList.toggle('open', isOpen);
+        plusBtn.classList.toggle('is-open', isOpen);
+        plusBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (loreWrap) loreWrap.classList.toggle('drawer-shifted', isOpen);
+      }
+
+      if (plusBtn && plusDrawer) {
+        plusBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          setUniverseDropdownOpen(false);
+          setPlusDrawerOpen(!plusDrawer.classList.contains('open'));
+        });
+      }
+
+      document.addEventListener('click', function(e) {
+        if (universeDropdown && universeDropdown.classList.contains('open')) {
+          if (!universeDropdown.contains(e.target) && (!universeBtn || !universeBtn.contains(e.target))) {
+            setUniverseDropdownOpen(false);
+          }
+        }
+        if (plusDrawer && plusDrawer.classList.contains('open')) {
+          if (!plusDrawer.contains(e.target) && (!plusBtn || !plusBtn.contains(e.target))) {
+            setPlusDrawerOpen(false);
+          }
+        }
+      });
+
+      if (chatEl) {
+        chatEl.addEventListener('click', function() {
+          setPlusDrawerOpen(false);
+          setUniverseDropdownOpen(false);
+        });
+      }
+
+      function bindPlusAction(id, fn) {
+        const elBtn = document.getElementById(id);
+        if (!elBtn) return;
+        elBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          setPlusDrawerOpen(false);
+          fn();
+        });
+      }
+
+      bindPlusAction('plus-universe', function() { openSceneModal(); });
+      bindPlusAction('plus-chats', function() {
+        const d = document.getElementById('dock-chats');
+        if (d) d.click();
+      });
+      bindPlusAction('plus-stats', function() {
+        const d = document.getElementById('dock-stats');
+        if (d) d.click();
+      });
+      bindPlusAction('plus-settings', function() {
+        if (btnApi) btnApi.click();
+      });
+      bindPlusAction('plus-persona', function() { openPersonaPicker(); });
+      bindPlusAction('plus-reload', function() {
+        const r = document.getElementById('chip-reload-scene');
+        if (r && !r.disabled) r.click();
+      });
+      bindPlusAction('plus-twist', function() {
+        const t = document.getElementById('chip-char');
+        if (t && !t.disabled) t.click();
+      });
+      bindPlusAction('plus-save-file', function() {
+        try {
+          if (window.RoleplayBackup && typeof window.RoleplayBackup.exportChats === 'function') {
+            window.RoleplayBackup.exportChats();
+          }
+        } catch (e) {}
+      });
+      bindPlusAction('plus-load-file', function() {
+        try {
+          if (window.RoleplayBackup && typeof window.RoleplayBackup.triggerImport === 'function') {
+            window.RoleplayBackup.triggerImport();
+          }
+        } catch (e) {}
+      });
+
+      const sceneModal = document.getElementById('scene-modal');
+      const openSceneBtns = [
+        document.getElementById('btn-setup'),
+        document.getElementById('dock-universe')
+      ].filter(Boolean);
+      const closeSceneBtn = document.getElementById('close-scene-modal');
+      const enhanceBtn = document.getElementById('enhance-scene-btn');
+      const startSceneBtn = document.getElementById('start-scene-btn');
+      const scUniverse = document.getElementById('sc-universe');
+      const scCustomGroup = document.getElementById('sc-custom-group');
+      const scCustomUniverse = document.getElementById('sc-custom-universe');
+      const scLocation = document.getElementById('sc-location');
+      const scEvents = document.getElementById('sc-events');
+      const scEventsCounter = document.getElementById('sc-events-counter');
+      const scStatus = document.getElementById('sc-status');
+      const charNameInput = document.getElementById('char-name-input');
+      const charPromptInput = document.getElementById('char-prompt-input');
+
+      syncUniverseHeader();
+      setInterval(syncUniverseHeader, 1200);
+
+      if (!sceneModal) return;
+
+      function syncCustomUniverseVisibility() {
+        if (!scUniverse || !scCustomGroup) return;
+        scCustomGroup.style.display = scUniverse.value === 'Своя вселенная...' ? 'flex' : 'none';
+      }
+      function syncEventsCounter() {
+        if (!scEvents || !scEventsCounter) return;
+        scEventsCounter.textContent = (scEvents.value || '').length + '/1200';
+      }
+      function openSceneModal() {
+        const cfg = readCfg();
+        if (scUniverse) {
+          const savedUniv = cfg.universe || 'Своя вселенная...';
+          const hasOpt = Array.from(scUniverse.options).some(function(o) { return o.value === savedUniv; });
+          scUniverse.value = hasOpt ? savedUniv : 'Своя вселенная...';
+          if (scCustomUniverse) scCustomUniverse.value = hasOpt && savedUniv !== 'Своя вселенная...' ? '' : (cfg.customUniverse || '');
+        }
+        if (scLocation) scLocation.value = cfg.location || '';
+        if (scEvents) scEvents.value = cfg.sceneEvents || cfg.eventsSummary || '';
+        syncSceneLengthSelects(getSceneLengthKey());
+        syncCustomUniverseVisibility();
+        syncEventsCounter();
+        if (scStatus) scStatus.textContent = 'Напиши черновик событий и нажми «✨ Улучшить ИИ» для живой завязки.';
+        sceneModal.classList.remove('closing');
+        sceneModal.classList.add('open');
+      }
+      function closeSceneModal() {
+        if (!sceneModal.classList.contains('open')) return;
+        sceneModal.classList.add('closing');
+        setTimeout(function() {
+          sceneModal.classList.remove('open');
+          sceneModal.classList.remove('closing');
+        }, 180);
+      }
+
+      async function enhanceSceneWithAI() {
+        if (!scEvents) return;
+        const draft = scEvents.value.trim();
+        const univ = scUniverse && scUniverse.value === 'Своя вселенная...'
+          ? ((scCustomUniverse && scCustomUniverse.value.trim()) || 'Живой мир')
+          : ((scUniverse && scUniverse.value) || 'Живой мир');
+        const loc = (scLocation && scLocation.value.trim()) || 'Ключевая локация';
+        if (!draft) {
+          if (scStatus) scStatus.textContent = 'Сначала накидай пару слов в «Что произошло / Какие события».';
+          return;
+        }
+        enhanceBtn.disabled = true;
+        enhanceBtn.classList.add('is-loading');
+        scEvents.classList.add('ai-generating');
+        if (scStatus) scStatus.textContent = '✨ ИИ усиливает завязку и детали мира...';
+
+        try {
+          const rt = (window.getRuntimeConfig && window.getRuntimeConfig()) || {};
+          const apiKey = String(rt.apiKey || FALLBACK_KEY).trim();
+          if (!apiKey) throw new Error('Не указан API ключ в Настройках.');
+          const model = String(rt.model || FALLBACK_MODEL).trim();
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+          const prompt =
+            'Ты — сценарист текстовой ролевой игры. Преврати черновик событий в живую, атмосферную и логичную завязку на русском языке (до 900 символов). ' +
+            'Сохрани факты из черновика, добавь напряжения, деталей окружения и крючки для персонажей, без лишнего вступления и без markdown.\n' +
+            'Вселенная: ' + univ + '\nМесто действия: ' + loc + '\nЧерновик: ' + draft;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ generationConfig: { maxOutputTokens: 450, temperature: 0.85 }, contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json().catch(function() { return {}; });
+          if (!res.ok) throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
+          const parts = (((((data || {}).candidates || [])[0] || {}).content || {}).parts) || [];
+          const improved = parts.map(function(p) { return (p && p.text) || ''; }).join('').trim();
+          if (improved) {
+            scEvents.value = improved.slice(0, 1200);
+            syncEventsCounter();
+            scEvents.classList.remove('ai-filled-flash');
+            void scEvents.offsetWidth;
+            scEvents.classList.add('ai-filled-flash');
+            if (scStatus) scStatus.textContent = 'Готово! Завязка улучшена — можно запускать.';
+          }
+        } catch (err) {
+          if (scStatus) scStatus.textContent = 'Не удалось улучшить через ИИ: ' + (err && err.message ? err.message : String(err));
+        } finally {
+          enhanceBtn.disabled = false;
+          enhanceBtn.classList.remove('is-loading');
+          scEvents.classList.remove('ai-generating');
+        }
+      }
+
+      async function startScene() {
+        const rawUniv = scUniverse ? scUniverse.value : 'Своя вселенная...';
+        const univName = rawUniv === 'Своя вселенная...'
+          ? ((scCustomUniverse && scCustomUniverse.value.trim()) || 'Живой мир')
+          : rawUniv;
+        const locName = (scLocation && scLocation.value.trim()) || '';
+        const eventsText = (scEvents && scEvents.value.trim()) || '';
+        if (scSceneLenSelect) syncSceneLengthSelects(scSceneLenSelect.value);
+        if (!eventsText) {
+          if (scStatus) scStatus.textContent = 'Укажи, что произошло или какие события.';
+          return;
+        }
+
+        const headerTitle = locName ? (univName + ' · ' + locName) : univName;
+        const fullPrompt =
+          'ЕДИНСТВЕННАЯ ВСЕЛЕННАЯ ЭТОГО ЧАТА: ' + univName + '.\n' +
+          (locName ? 'Место действия: ' + locName + '.\n' : '') +
+          'КЛЮЧЕВАЯ ЗАВЯЗКА / AU (НЕ ИЗМЕНЯТЬ И НЕ ПОДМЕНЯТЬ КАНОНОМ): ' + eventsText + '\n' +
+          'КРИТИЧЕСКИ ВАЖНО: это кастомная вселенная / AU. Любые даты, события и факты из оригинального канона, которые противоречат завязке выше, считаются несуществующими. Не «исправляй» AU под канон.\n' +
+          'Пиши живо, атмосферно и с характером. Описывай эмоции, мимику, детали окружения и последствия действий. Диалоги естественные.\n' +
+          'ВАЖНО ПРО ВВОД ИГРОКА: не цитируй его слова напрямую. Вплетай действие/фразу игрока в сцену от третьего лица, с эмоцией, жестом и реакцией персонажа под текущий момент. Пример: игрок написал «Катара как дела?» → ты пишешь «Аанг удивлённо посмотрел на Катару и нерешительно спросил: «Как дела, Катара?»». Подстраивай под сюжет и характер.\n' +
+          'Пиши строго в рамках сеттинга, правил и персонажей вселенной «' + univName + '» и указанной завязки. ' +
+          'Не смешивай этот мир с другими вселенными и не добавляй посторонние артефакты или персонажей из других франшиз, если этого нет в описании сцены.\n' +
+          'В сцене одновременно присутствуют разные персонажи со своими характерами, привычками, скрытыми мотивами и отношениями друг с другом. ' +
+          'Подстраивайся под действия и стиль игрока, описывай живую атмосферу, диалоги и последствия ходов. ' +
+          'Всегда помни и соблюдай ключевую завязку и факты из memoryLog.';
+
+        const prevCfg = readCfg();
+        const nextCfg = Object.assign({}, prevCfg, {
+          universe: univName,
+          customUniverse: rawUniv === 'Своя вселенная...' ? univName : '',
+          location: locName,
+          sceneEvents: eventsText,
+          eventsSummary: eventsText,
+          memoryLog: eventsText ? ['Канон/AU сцены: ' + eventsText] : [],
+          charName: headerTitle,
+          charPrompt: fullPrompt
+        });
+
+        try {
+          localStorage.setItem(KEY_CFG, JSON.stringify(nextCfg));
+          localStorage.setItem(KEY_HISTORY, JSON.stringify([]));
+          const storeRaw = JSON.parse(localStorage.getItem(KEY_CHATS) || '[]');
+          const activeId = localStorage.getItem(KEY_ACTIVE_CHAT) || '';
+          if (Array.isArray(storeRaw) && storeRaw.length) {
+            const idx = storeRaw.findIndex(function(c) { return c && c.id === activeId; });
+            const targetIdx = idx >= 0 ? idx : 0;
+            storeRaw[targetIdx].cfg = Object.assign({}, storeRaw[targetIdx].cfg || {}, nextCfg);
+            storeRaw[targetIdx].history = [];
+            localStorage.setItem(KEY_CHATS, JSON.stringify(storeRaw));
+          }
+        } catch (e) {}
+
+        if (charNameInput) charNameInput.value = headerTitle;
+        if (charPromptInput) charPromptInput.value = fullPrompt;
+
+        closeSceneModal();
+        if (saveSettingsBtn) saveSettingsBtn.click();
+        syncUniverseHeader();
+
+        const reloadBtn = document.getElementById('chip-reload-scene');
+        if (reloadBtn && !reloadBtn.disabled) reloadBtn.click();
+      }
+
+      openSceneBtns.forEach(function(btn) { btn.addEventListener('click', openSceneModal); });
+      if (closeSceneBtn) closeSceneBtn.addEventListener('click', closeSceneModal);
+      if (scUniverse) scUniverse.addEventListener('change', syncCustomUniverseVisibility);
+      if (scEvents) scEvents.addEventListener('input', syncEventsCounter);
+      if (enhanceBtn) enhanceBtn.addEventListener('click', enhanceSceneWithAI);
+      if (startSceneBtn) startSceneBtn.addEventListener('click', startScene);
+    })();
+  </script>
+  <script>
+    (function() {
+      const prompt = document.getElementById('prompt');
+      const capsule = document.querySelector('.capsule-bar');
+      if (!prompt || !capsule) return;
+      function sync() {
+        if (prompt.value.trim().length > 0) capsule.classList.add('has-text');
+        else capsule.classList.remove('has-text');
+      }
+      prompt.addEventListener('input', sync);
+      prompt.addEventListener('focus', sync);
+      prompt.addEventListener('blur', function() { setTimeout(sync, 100); });
+      sync();
+    })();
+  </script>
+</body>
+</html>
